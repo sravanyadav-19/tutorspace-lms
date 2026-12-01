@@ -1043,3 +1043,17 @@
   background: rgba(93, 184, 114, 0.1);
   font-weight: var(--font-bold);
 }
+
+/* Anti-clustering & overflow protection */
+.quizCard {
+  min-width: 0;
+}
+
+.quizInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.quizTitle {
+  overflow-wrap: break-word;
+}

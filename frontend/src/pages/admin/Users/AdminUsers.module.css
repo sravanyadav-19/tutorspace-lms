@@ -571,3 +571,20 @@
     flex: 1;
   }
 }
+/* Anti-clustering & overflow protection */
+.tableContainer,
+.usersTable {
+  overflow-x: auto;
+}
+
+.userInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.userName,
+.userEmail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

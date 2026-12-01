@@ -6,7 +6,7 @@ import styles from './DashboardLayout.module.css'
 const DashboardLayout = ({ children, userRole = 'student' }) => {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(true)
 
   useEffect(() => {
     const handleResize = () => {

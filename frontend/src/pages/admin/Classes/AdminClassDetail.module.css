@@ -396,3 +396,25 @@
 .userCardSelected {
   border-color: var(--color-primary);
 }
+
+/* Anti-clustering & overflow protection */
+.userCard {
+  min-width: 0;
+}
+
+.userInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.userName,
+.userEmail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addBtn,
+.removeBtn {
+  flex-shrink: 0;
+}

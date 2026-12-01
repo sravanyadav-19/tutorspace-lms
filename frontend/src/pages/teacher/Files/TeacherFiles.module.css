@@ -699,3 +699,18 @@
     padding: var(--space-lg);
   }
 }
+/* Anti-clustering & overflow protection */
+.fileCard {
+  min-width: 0;
+}
+
+.fileInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fileName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

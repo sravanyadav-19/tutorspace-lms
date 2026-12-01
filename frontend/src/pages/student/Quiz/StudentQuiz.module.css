@@ -426,3 +426,8 @@
     font-size: var(--text-display-md);
   }
 }
+/* Anti-clustering & overflow protection */
+.quizCard {
+  min-width: 0;
+  overflow: hidden;
+}

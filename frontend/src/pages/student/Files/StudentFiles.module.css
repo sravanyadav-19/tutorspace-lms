@@ -343,3 +343,18 @@
     font-size: var(--text-display-md);
   }
 }
+/* Anti-clustering & overflow protection */
+.fileCard {
+  min-width: 0;
+}
+
+.fileCardInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fileCardName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

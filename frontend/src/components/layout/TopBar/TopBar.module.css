@@ -240,3 +240,8 @@
 .profileBtn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-full); }
 .dropdownItem:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; background: var(--color-canvas); }
 .menuBtn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Anti-clustering & overflow protection */
+.userInfo {
+  min-width: 0;
+  overflow: hidden;
+}

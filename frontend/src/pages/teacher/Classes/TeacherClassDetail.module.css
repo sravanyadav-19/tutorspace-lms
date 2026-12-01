@@ -511,3 +511,15 @@
     font-size: var(--text-display-md);
   }
 }
+/* Anti-clustering & overflow protection */
+.studentInfo {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.studentName,
+.studentEmail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
