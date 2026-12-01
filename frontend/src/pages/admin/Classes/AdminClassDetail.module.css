@@ -325,3 +325,74 @@
     font-size: var(--text-display-md);
   }
 }
+.bulkHelper {
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  margin: 0 0 var(--space-md) 0;
+  line-height: var(--lh-body);
+}
+
+.bulkTextarea {
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-card);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-body-sm);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
+
+.bulkTextarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.bulkSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+}
+
+.bulkMatched {
+  color: var(--color-success);
+}
+
+.bulkSkipped {
+  color: var(--color-muted);
+}
+
+.bulkUnmatched {
+  color: var(--color-error);
+}
+
+.bulkUnmatchedList {
+  margin-top: var(--space-sm);
+  font-size: var(--text-caption);
+  color: var(--color-error);
+  word-break: break-word;
+}
+
+.bulkActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.studentCheckbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.userCardSelected {
+  border-color: var(--color-primary);
+}

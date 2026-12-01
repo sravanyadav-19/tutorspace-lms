@@ -8,6 +8,7 @@ import {
   updateClass,
   deleteClass,
   enrollStudent,
+  enrollStudentsBulk,
   removeStudent
 } from '../controllers/class.controller.js'
 import { authenticate, authorize } from '../middleware/auth.middleware.js'
@@ -27,6 +28,7 @@ router.get('/:id', authenticate, getClassById)
 router.post('/', authenticate, authorize('admin'), validate(createClassSchema), createClass)
 router.put('/:id', authenticate, authorize('admin'), validate(updateClassSchema), updateClass)
 router.delete('/:id', authenticate, authorize('admin'), deleteClass)
+router.post('/:classId/enroll-bulk', authenticate, authorize('admin'), enrollStudentsBulk)
 router.post('/:classId/enroll/:userId', authenticate, authorize('admin'), validate(classEnrollmentSchema), enrollStudent)
 router.delete('/:classId/enroll/:userId', authenticate, authorize('admin'), validate(classEnrollmentSchema), removeStudent)
 

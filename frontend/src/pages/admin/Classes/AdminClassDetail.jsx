@@ -18,6 +18,9 @@ const AdminClassDetail = () => {
   const [success, setSuccess] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [confirmModal, setConfirmModal] = useState({ open: false, userId: null, userName: '' })
+  const [bulkInput, setBulkInput] = useState('')
+  const [selectedStudentIds, setSelectedStudentIds] = useState([])
+  const [bulkEnrolling, setBulkEnrolling] = useState(false)
 
   useEffect(() => { fetchData() }, [classId])
 
@@ -53,6 +56,67 @@ const AdminClassDetail = () => {
   const enrolledStudents = students.filter(s => enrolledIds.includes(s.id))
   const availableTeachers = teachers.filter(t => !enrolledIds.includes(t.id))
   const availableStudents = students.filter(s => !enrolledIds.includes(s.id))
+
+  // Parse pasted emails from Excel (newlines, tabs, commas, semicolons, spaces)
+  const parsedBulkEmails = [...new Set(
+    bulkInput
+      .split(/[\s,;]+/)
+      .map(e => e.trim().toLowerCase())
+      .filter(e => e.includes('@'))
+  )]
+
+  const availableByEmail = new Map(
+    availableStudents
+      .filter(s => s.status === 'active')
+      .map(s => [s.email.toLowerCase(), s])
+  )
+  const enrolledEmailSet = new Set(enrolledStudents.map(s => s.email.toLowerCase()))
+
+  const matchedBulkStudents = parsedBulkEmails
+    .map(email => availableByEmail.get(email))
+    .filter(Boolean)
+  const alreadyEnrolledBulk = parsedBulkEmails.filter(email => enrolledEmailSet.has(email))
+  const unmatchedBulkEmails = parsedBulkEmails.filter(
+    email => !availableByEmail.has(email) && !enrolledEmailSet.has(email)
+  )
+
+  const handleBulkInputChange = (value) => {
+    setBulkInput(value)
+    const emails = [...new Set(
+      value
+        .split(/[\s,;]+/)
+        .map(e => e.trim().toLowerCase())
+        .filter(e => e.includes('@'))
+    )]
+    const autoIds = emails
+      .map(email => availableByEmail.get(email)?.id)
+      .filter(Boolean)
+    setSelectedStudentIds(autoIds)
+  }
+
+  const toggleStudentSelection = (studentId) => {
+    setSelectedStudentIds(prev =>
+      prev.includes(studentId) ? prev.filter(id => id !== studentId) : [...prev, studentId]
+    )
+  }
+
+  const handleBulkEnroll = async () => {
+    if (selectedStudentIds.length === 0) return
+    try {
+      setBulkEnrolling(true)
+      const res = await classAPI.enrollStudentsBulk(classId, { userIds: selectedStudentIds })
+      setSuccess(res.data?.message || `Enrolled ${selectedStudentIds.length} students successfully!`)
+      setTimeout(() => setSuccess(''), 4000)
+      setBulkInput('')
+      setSelectedStudentIds([])
+      fetchData()
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to bulk enroll students')
+      setTimeout(() => setError(''), 4000)
+    } finally {
+      setBulkEnrolling(false)
+    }
+  }
 
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 
@@ -153,15 +217,79 @@ const AdminClassDetail = () => {
               </div>
               {availableStudents.length > 0 && (
                 <div className={styles.userSection}>
+                  <h3 className={styles.cardTitle}><Plus size={18} style={{ marginRight: '6px' }} /> Bulk Add Students (Paste from Excel)</h3>
+                  <p className={styles.bulkHelper}>
+                    Copy a column of approved student email IDs from Excel and paste them below — matching students are automatically selected.
+                  </p>
+                  <textarea
+                    className={styles.bulkTextarea}
+                    rows={4}
+                    placeholder={'student1@vitapstudent.ac.in\nstudent2@vitapstudent.ac.in\nstudent3@vitapstudent.ac.in'}
+                    value={bulkInput}
+                    onChange={(e) => handleBulkInputChange(e.target.value)}
+                    disabled={bulkEnrolling}
+                  />
+                  {parsedBulkEmails.length > 0 && (
+                    <div className={styles.bulkSummary}>
+                      <span className={styles.bulkMatched}>Matched: {matchedBulkStudents.length}</span>
+                      {alreadyEnrolledBulk.length > 0 && (
+                        <span className={styles.bulkSkipped}>Already enrolled: {alreadyEnrolledBulk.length}</span>
+                      )}
+                      {unmatchedBulkEmails.length > 0 && (
+                        <span className={styles.bulkUnmatched}>Not found / not approved: {unmatchedBulkEmails.length}</span>
+                      )}
+                    </div>
+                  )}
+                  {unmatchedBulkEmails.length > 0 && (
+                    <p className={styles.bulkUnmatchedList}>
+                      Unmatched: {unmatchedBulkEmails.join(', ')}
+                    </p>
+                  )}
+                  <div className={styles.bulkActions}>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      loading={bulkEnrolling}
+                      disabled={bulkEnrolling || selectedStudentIds.length === 0}
+                      onClick={handleBulkEnroll}
+                    >
+                      {bulkEnrolling ? 'Enrolling...' : `Enroll Selected (${selectedStudentIds.length})`}
+                    </Button>
+                    {(bulkInput || selectedStudentIds.length > 0) && (
+                      <Button
+                        variant="secondary"
+                        size="md"
+                        disabled={bulkEnrolling}
+                        onClick={() => { setBulkInput(''); setSelectedStudentIds([]) }}
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {availableStudents.length > 0 && (
+                <div className={styles.userSection}>
                   <h3 className={styles.cardTitle}><Plus size={18} style={{ marginRight: '6px' }} /> Add Student</h3>
                   <div className={styles.userList}>
-                    {availableStudents.map(student => (
-                      <div key={student.id} className={styles.userCard}>
-                        <div className={`${styles.userAvatar} ${styles.studentAvatar}`}>{student.name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}</div>
-                        <div className={styles.userInfo}><p className={styles.userName}>{student.name}</p><p className={styles.userEmail}>{student.email}</p></div>
-                        <button className={styles.addBtn} onClick={() => handleEnroll(student.id)}><Plus size={14} style={{ marginRight: '4px' }} /> Add</button>
-                      </div>
-                    ))}
+                    {availableStudents.map(student => {
+                      const isSelected = selectedStudentIds.includes(student.id)
+                      return (
+                        <div key={student.id} className={`${styles.userCard} ${isSelected ? styles.userCardSelected : ''}`}>
+                          <input
+                            type="checkbox"
+                            className={styles.studentCheckbox}
+                            checked={isSelected}
+                            onChange={() => toggleStudentSelection(student.id)}
+                            aria-label={`Select ${student.name}`}
+                          />
+                          <div className={`${styles.userAvatar} ${styles.studentAvatar}`}>{student.name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}</div>
+                          <div className={styles.userInfo}><p className={styles.userName}>{student.name}</p><p className={styles.userEmail}>{student.email}</p></div>
+                          <button className={styles.addBtn} onClick={() => handleEnroll(student.id)}><Plus size={14} style={{ marginRight: '4px' }} /> Add</button>
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               )}

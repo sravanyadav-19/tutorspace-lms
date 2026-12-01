@@ -87,6 +87,7 @@ export const classAPI = {
   updateClass: (id, data) => api.put(`/classes/${id}`, data),
   deleteClass: (id) => api.delete(`/classes/${id}`),
   enrollStudent: (classId, userId) => api.post(`/classes/${classId}/enroll/${userId}`),
+  enrollStudentsBulk: (classId, payload) => api.post(`/classes/${classId}/enroll-bulk`, payload),
   removeStudent: (classId, userId) => api.delete(`/classes/${classId}/enroll/${userId}`)
 }
 

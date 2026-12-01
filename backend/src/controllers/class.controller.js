@@ -612,6 +612,64 @@ export const removeStudent = async (req, res) => {
   }
 }
 
+// Bulk enroll students in class (Admin)
+export const enrollStudentsBulk = async (req, res) => {
+  try {
+    const classId = parseInt(req.params.classId, 10)
+    if (Number.isNaN(classId)) {
+      return res.status(400).json({ success: false, message: 'Invalid class id' })
+    }
+
+    const classExists = await prisma.class.findUnique({ where: { id: classId } })
+    if (!classExists) {
+      return res.status(404).json({ success: false, message: 'Class not found' })
+    }
+
+    const rawIds = Array.isArray(req.body.userIds) ? req.body.userIds : []
+    const userIds = [...new Set(rawIds.map((id) => parseInt(id, 10)).filter((id) => !Number.isNaN(id)))]
+
+    if (userIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide at least one valid student to enroll'
+      })
+    }
+
+    // Only enroll existing active users
+    const validUsers = await prisma.user.findMany({
+      where: { id: { in: userIds }, status: 'active' },
+      select: { id: true }
+    })
+
+    if (validUsers.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No approved/active students found for the provided list'
+      })
+    }
+
+    const result = await prisma.classEnrollment.createMany({
+      data: validUsers.map((u) => ({ userId: u.id, classId })),
+      skipDuplicates: true
+    })
+
+    res.status(201).json({
+      success: true,
+      message: `Enrolled ${result.count} student${result.count === 1 ? '' : 's'} successfully`,
+      data: {
+        enrolledCount: result.count,
+        requestedCount: userIds.length
+      }
+    })
+  } catch (error) {
+    console.error('Bulk enroll error:', error)
+    res.status(500).json({
+      success: false,
+      message: 'Failed to bulk enroll students'
+    })
+  }
+}
+
 // Get classes for student
 export const getStudentClasses = async (req, res) => {
   try {
