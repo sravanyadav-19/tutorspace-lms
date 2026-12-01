@@ -64,7 +64,7 @@
   font-size: var(--text-display-md);
   font-weight: var(--font-bold);
   color: var(--color-ink);
-  margin: 0 0 2px 0;
+  margin: 0 0 4px 0;
 }
 
 .summaryLabel {
@@ -201,7 +201,7 @@
   font-weight: var(--font-bold);
   color: var(--color-primary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin: 0 0 var(--space-xs) 0;
 }
 
@@ -229,7 +229,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .scoreHigh {
@@ -279,7 +279,7 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 /* Answer Review Breakdown Section */
@@ -385,7 +385,7 @@
   font-family: var(--font-body);
   font-size: var(--text-body-sm);
   font-weight: var(--font-bold);
-  padding: 2px 10px;
+  padding: 4px 8px;
   border-radius: var(--radius-full);
 }
 

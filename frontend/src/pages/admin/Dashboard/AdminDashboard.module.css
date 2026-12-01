@@ -98,7 +98,7 @@
   font-size: var(--text-display-sm);
   font-weight: var(--font-bold);
   color: #92400e;
-  margin: 0 0 2px 0;
+  margin: 0 0 4px 0;
 }
 
 .alertText {

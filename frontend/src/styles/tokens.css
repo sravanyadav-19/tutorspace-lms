@@ -51,7 +51,7 @@
   --text-label: 14px;
   --text-caption: 13px;
 
-  /* SPACING - 4px base */
+  /* SPACING - Strict 4px/8px scale */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
@@ -60,6 +60,20 @@
   --space-xxl: 32px;
   --space-section: 48px;
   --space-page: 64px;
+  --space-hero: 96px;
+
+  /* HIERARCHY SPACING (Wrapper > Section > Group > Card > Element) */
+  --space-wrapper: var(--space-xxl);
+  --space-group: var(--space-xl);
+  --space-card: var(--space-xl);
+  --space-element: var(--space-sm);
+
+  /* WORD & TEXT SPACING */
+  --lh-body: 1.5;
+  --lh-heading: 1.15;
+  --ls-heading: -0.02em;
+  --ls-badge: 0.06em;
+  --measure-body: 65ch;
 
   /* BORDER RADIUS */
   --radius-sm: 6px;

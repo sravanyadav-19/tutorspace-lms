@@ -45,7 +45,7 @@
   color: var(--color-muted);
   margin: 0;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   font-weight: var(--font-bold);
 }
 
@@ -174,7 +174,7 @@
   font-weight: var(--font-bold);
   color: var(--color-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin: 0;
 }
 
@@ -232,7 +232,7 @@
   font-weight: var(--font-bold);
   font-size: var(--text-body-sm);
   color: var(--color-ink);
-  margin: 0 0 2px 0;
+  margin: 0 0 4px 0;
 }
 
 .userEmail {

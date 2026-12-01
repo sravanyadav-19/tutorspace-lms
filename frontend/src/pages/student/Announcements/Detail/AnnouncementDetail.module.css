@@ -71,7 +71,7 @@
   font-family: var(--font-body);
   font-weight: var(--font-bold);
   color: var(--color-ink);
-  margin: 0 0 2px 0;
+  margin: 0 0 4px 0;
 }
 
 .postTime {
@@ -181,7 +181,7 @@
   font-family: var(--font-body);
   font-weight: var(--font-bold);
   color: var(--color-ink);
-  margin: 0 0 2px 0;
+  margin: 0 0 4px 0;
   font-size: var(--text-body-sm);
   display: flex;
   align-items: center;
@@ -193,10 +193,10 @@
   font-weight: var(--font-bold);
   color: var(--color-primary);
   background: rgba(204, 120, 92, 0.1);
-  padding: 1px 6px;
+  padding: 4px 4px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
 .commentTime {

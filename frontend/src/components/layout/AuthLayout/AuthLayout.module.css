@@ -146,10 +146,10 @@
   color: rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: var(--radius-full);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 /* === HERO TEXT === */
@@ -251,7 +251,7 @@
 .footerStat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .statValue {
@@ -269,7 +269,7 @@
   font-size: 11px;
   color: rgba(250, 249, 245, 0.35);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .footerDivider {
