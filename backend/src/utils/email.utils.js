@@ -13,11 +13,11 @@ const getFrontendUrl = () => {
 
 const FRONTEND_URL = getFrontendUrl()
 
-// Create transporter
+// Create SMTP transporter (used on localhost when BREVO_API_KEY is not set)
 const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
-  port: process.env.EMAIL_PORT,
-  secure: false,
+  port: Number(process.env.EMAIL_PORT) || 587,
+  secure: Number(process.env.EMAIL_PORT) === 465,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS
@@ -32,14 +32,50 @@ const escapeHtml = (str) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 
+// Send email via Brevo HTTPS API (works on Render free tier where SMTP ports are blocked)
+// Falls back to Nodemailer SMTP automatically when BREVO_API_KEY is not configured (e.g. localhost)
+const sendEmail = async ({ to, subject, html }) => {
+  const senderEmail = process.env.EMAIL_USER
+  const brevoApiKey = process.env.BREVO_API_KEY
+
+  if (brevoApiKey) {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'api-key': brevoApiKey,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        sender: { name: 'TutorSpace', email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '')
+      throw new Error(`Brevo API error (${response.status}): ${errorText || response.statusText}`)
+    }
+    return
+  }
+
+  await transporter.sendMail({
+    from: `"TutorSpace" <${senderEmail}>`,
+    to,
+    subject,
+    html
+  })
+}
+
 // Send 6-digit OTP email for student registration
 export const sendOtpEmail = async (email, name, otp) => {
   const safeName = escapeHtml(name)
   const safeOtp = escapeHtml(otp)
   const year = new Date().getFullYear()
 
-  const mailOptions = {
-    from: `"TutorSpace" <${process.env.EMAIL_USER}>`,
+  await sendEmail({
     to: email,
     subject: 'Your TutorSpace Verification OTP',
     html: `
@@ -67,9 +103,7 @@ export const sendOtpEmail = async (email, name, otp) => {
         </p>
       </div>
     `
-  }
-
-  await transporter.sendMail(mailOptions)
+  })
 }
 
 // Send verification email
@@ -78,8 +112,7 @@ export const sendVerificationEmail = async (email, name, token) => {
   const safeName = escapeHtml(name)
   const year = new Date().getFullYear()
 
-  const mailOptions = {
-    from: `"TutorSpace" <${process.env.EMAIL_USER}>`,
+  await sendEmail({
     to: email,
     subject: 'Verify Your TutorSpace Account',
     html: `
@@ -108,9 +141,7 @@ export const sendVerificationEmail = async (email, name, token) => {
         </p>
       </div>
     `
-  }
-
-  await transporter.sendMail(mailOptions)
+  })
 }
 
 // Send password reset email
@@ -119,8 +150,7 @@ export const sendPasswordResetEmail = async (email, name, token) => {
   const safeName = escapeHtml(name)
   const year = new Date().getFullYear()
 
-  const mailOptions = {
-    from: `"TutorSpace" <${process.env.EMAIL_USER}>`,
+  await sendEmail({
     to: email,
     subject: 'Reset Your TutorSpace Password',
     html: `
@@ -150,7 +180,5 @@ export const sendPasswordResetEmail = async (email, name, token) => {
         </p>
       </div>
     `
-  }
-
-  await transporter.sendMail(mailOptions)
+  })
 }
