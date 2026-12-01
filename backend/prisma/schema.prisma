@@ -221,9 +221,11 @@ model QuizSubmission {
   id          Int       @id @default(autoincrement())
   quizId      Int       @map("quiz_id")
   studentId   Int       @map("student_id")
-  score       Int?
-  totalPoints Int?      @map("total_points")
-  submittedAt DateTime  @default(now()) @map("submitted_at")
+  score           Int?
+  totalPoints     Int?      @map("total_points")
+  tabSwitches     Int       @default(0) @map("tab_switches")
+  fullscreenExits Int       @default(0) @map("fullscreen_exits")
+  submittedAt     DateTime  @default(now()) @map("submitted_at")
   gradedAt    DateTime? @map("graded_at")
   gradedById  Int?      @map("graded_by")
   isReleased  Boolean   @default(false) @map("is_released")

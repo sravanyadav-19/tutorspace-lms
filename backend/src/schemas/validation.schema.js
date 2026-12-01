@@ -250,7 +250,9 @@ export const submitQuizSchema = z.object({
         studentAnswer: z.string().min(0).default('')
       }).passthrough()
     ).min(1, 'At least one answer is required'),
-    timeTaken: z.number().int().min(0).optional()
+    timeTaken: z.number().int().min(0).optional(),
+    tabSwitches: z.number().int().min(0).optional().default(0),
+    fullscreenExits: z.number().int().min(0).optional().default(0)
   })
 })
 

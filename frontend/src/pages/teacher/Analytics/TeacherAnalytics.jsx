@@ -306,11 +306,15 @@ const TeacherAnalytics = () => {
                           <span>Student</span>
                           <span>Score</span>
                           <span>Percentage</span>
+                          <span>Violations</span>
                           <span>Submitted Date</span>
                           <span>Status</span>
                         </div>
                         {submissions.map(submission => {
                           const percent = Math.round((submission.score / (submission.totalPoints || 1)) * 100)
+                          const tabs = submission.tabSwitches || 0
+                          const fsExits = submission.fullscreenExits || 0
+                          const hasViolations = tabs > 0 || fsExits > 0
                           return (
                             <div key={submission.id} className={styles.tableRow}>
                               <div className={styles.studentInfo}>
@@ -324,6 +328,9 @@ const TeacherAnalytics = () => {
                               </div>
                               <span className={styles.scoreRaw}>{submission.score}/{submission.totalPoints}</span>
                               <span className={`${styles.scorePercent} ${getScoreColor(percent)}`}>{percent}%</span>
+                              <span className={hasViolations ? styles.violationWarn : styles.violationClean}>
+                                {hasViolations ? `${tabs} tab · ${fsExits} FS exit` : 'Clean'}
+                              </span>
                               <span className={styles.submittedAt}>{formatDate(submission.submittedAt)}</span>
                               <span className={`${styles.releasedStatus} ${submission.isReleased ? styles.released : styles.notReleased}`}>
                                 {submission.isReleased ? (

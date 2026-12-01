@@ -732,3 +732,26 @@
   font-size: var(--text-body-sm);
   font-weight: var(--font-bold);
 }
+
+.examWatermarkLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+}
+
+.examWatermarkText {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: var(--font-bold);
+  color: rgba(20, 20, 19, 0.08);
+  transform: rotate(-28deg);
+  white-space: nowrap;
+}

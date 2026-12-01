@@ -12,6 +12,7 @@ import DashboardLayout from '../../../components/layout/DashboardLayout'
 import Button from '../../../components/shared/Button'
 import ConfirmModal from '../../../components/shared/ConfirmModal'
 import { quizAPI } from '../../../services/api'
+import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import styles from './TakeQuiz.module.css'
 import { SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
@@ -19,6 +20,7 @@ import { SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
 const TakeQuiz = () => {
   const navigate = useNavigate()
   const { quizId } = useParams()
+  const { user } = useAuth()
   const toast = useToast()
 
   const [quiz, setQuiz] = useState(null)
@@ -37,8 +39,12 @@ const TakeQuiz = () => {
   const [examStarted, setExamStarted] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [tabSwitchCount, setTabSwitchCount] = useState(0)
+  const [fullscreenExitCount, setFullscreenExitCount] = useState(0)
   const [tabWarningMsg, setTabWarningMsg] = useState('')
   const lastSwitchTsRef = useRef(0)
+  const tabSwitchCountRef = useRef(0)
+  const fullscreenExitCountRef = useRef(0)
+  const wasFullscreenRef = useRef(false)
 
   // Refs avoid stale closures in timer / double-submit races
   const answersRef = useRef({})
@@ -115,6 +121,11 @@ const TakeQuiz = () => {
   useEffect(() => {
     const onFullscreenChange = () => {
       const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+      if (wasFullscreenRef.current && !active && examStarted && !submittedRef.current) {
+        fullscreenExitCountRef.current += 1
+        setFullscreenExitCount(fullscreenExitCountRef.current)
+      }
+      wasFullscreenRef.current = active
       setIsFullscreen(active)
     }
     document.addEventListener('fullscreenchange', onFullscreenChange)
@@ -123,7 +134,7 @@ const TakeQuiz = () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange)
       document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
     }
-  }, [])
+  }, [examStarted])
 
   // Track tab switches / window focus loss while exam is active
   useEffect(() => {
@@ -135,13 +146,12 @@ const TakeQuiz = () => {
       if (now - lastSwitchTsRef.current < 1000) return
       lastSwitchTsRef.current = now
 
-      setTabSwitchCount((prev) => {
-        const next = prev + 1
-        const msg = `You switched tabs or left the quiz window! Total tab switches: ${next}`
-        setTabWarningMsg(msg)
-        toast.error(msg)
-        return next
-      })
+      tabSwitchCountRef.current += 1
+      const next = tabSwitchCountRef.current
+      setTabSwitchCount(next)
+      const msg = `You switched tabs or left the quiz window! Total tab switches: ${next}`
+      setTabWarningMsg(msg)
+      toast.error(msg)
     }
 
     const onVisibilityChange = () => {
@@ -176,12 +186,14 @@ const TakeQuiz = () => {
   const buildPayload = useCallback(() => {
     const q = quizRef.current
     const ans = answersRef.current
-    if (!q?.questions) return { answers: [] }
+    if (!q?.questions) return { answers: [], tabSwitches: 0, fullscreenExits: 0 }
     return {
       answers: q.questions.map((question) => ({
         questionId: question.id,
         studentAnswer: String(ans[question.id] ?? '').trim()
-      }))
+      })),
+      tabSwitches: tabSwitchCountRef.current,
+      fullscreenExits: fullscreenExitCountRef.current
     }
   }, [])
 
@@ -396,16 +408,25 @@ const TakeQuiz = () => {
       ? Math.round((questionStats.answered / questionStats.total) * 100)
       : 0
 
+  const watermarkLabel = `${user?.email || user?.name || 'Student'} • ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+
   return (
     <div className={styles.fullscreenExamShell}>
+      {/* Tiled student email watermark overlay for screenshot accountability */}
+      <div className={styles.examWatermarkLayer} aria-hidden="true">
+        {Array.from({ length: 18 }).map((_, i) => (
+          <span key={i} className={styles.examWatermarkText}>{watermarkLabel}</span>
+        ))}
+      </div>
+
       <div className={styles.takeQuizPage}>
         {/* Sticky top bar: exam lock badge + timer */}
         <div className={styles.stickyBar}>
           <div className={styles.examLockPill}>
             <span>Exam Mode</span>
-            {tabSwitchCount > 0 && (
+            {(tabSwitchCount > 0 || fullscreenExitCount > 0) && (
               <span className={styles.tabSwitchPill}>
-                Tab switches: {tabSwitchCount}
+                Tabs: {tabSwitchCount} · FS exits: {fullscreenExitCount}
               </span>
             )}
           </div>

@@ -554,3 +554,15 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.violationWarn {
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  color: var(--color-error);
+}
+
+.violationClean {
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  color: var(--color-success);
+}

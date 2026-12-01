@@ -369,7 +369,7 @@ export const submitQuiz = async (req, res) => {
   try {
     const { quizId } = req.params
     const studentId = req.user.id
-    const { answers } = req.body
+    const { answers, tabSwitches = 0, fullscreenExits = 0 } = req.body
 
     const quiz = await prisma.quiz.findUnique({
       where: {
@@ -445,6 +445,8 @@ export const submitQuiz = async (req, res) => {
         studentId,
         score: totalScore,
         totalPoints,
+        tabSwitches: Math.max(0, parseInt(tabSwitches, 10) || 0),
+        fullscreenExits: Math.max(0, parseInt(fullscreenExits, 10) || 0),
         submittedAt: new Date(),
         gradedAt: new Date(),
         isReleased: false,
