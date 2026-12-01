@@ -1,0 +1,220 @@
+.sidebar {
+  grid-area: sidebar;
+  background: var(--color-surface-card);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s ease, transform 0.3s ease;
+  width: 260px;
+}
+
+.collapsed {
+  width: 80px;
+}
+
+.collapsed .sidebarHeader {
+  justify-content: center;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.collapsed .navLink {
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.collapsed .navIcon {
+  margin: 0;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xl);
+  border-bottom: 1px solid var(--color-border-soft);
+  min-height: 72px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  cursor: pointer;
+}
+
+.logoIcon { font-size: 28px; }
+
+.logoText {
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  font-weight: var(--font-bold);
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.closeBtn {
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.closeBtn:hover {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.nav {
+  flex: 1;
+  padding: var(--space-lg) var(--space-md);
+  overflow-y: auto;
+}
+
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.navItem { margin: 0; }
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: left;
+  width: 100%;
+  position: relative;
+  color: var(--color-ink);
+}
+
+.navLink:hover {
+  background: var(--color-canvas);
+  border-color: var(--color-border);
+}
+
+.navLinkActive {
+  background: rgba(204, 120, 92, 0.08) !important;
+  border-color: var(--color-primary) !important;
+}
+
+.navIcon {
+  width: 36px;
+  height: 36px;
+  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.navLinkActive .navIcon {
+  background: var(--color-primary);
+  color: white;
+}
+
+.navContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.navLabel {
+  font-family: var(--font-body);
+  font-weight: var(--font-bold);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+}
+
+.navDescription {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.activeIndicator {
+  width: 4px;
+  height: 24px;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  position: absolute;
+  right: 8px;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 998;
+}
+
+/* Mobile */
+.mobileSidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px !important;
+  z-index: 999;
+  transform: translateX(-100%);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+}
+
+.mobileOpen {
+  transform: translateX(0) !important;
+}
+
+@media (max-width: 768px) {
+  .sidebar:not(.mobileSidebar) {
+    display: none;
+  }
+}
+/* ======================================
+   KEYBOARD FOCUS STYLES
+   ====================================== */
+
+.navLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* ======================================
+   KEYBOARD FOCUS STYLES
+   ====================================== */
+.navLink:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-md); }
+.logo:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-md); }
+.closeBtn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

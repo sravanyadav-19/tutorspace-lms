@@ -1,0 +1,242 @@
+.topBar {
+  grid-area: topbar;
+  background: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.menuBtn {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+  cursor: pointer;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.menuBtn:hover {
+  background: var(--color-canvas);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.profileWrapper {
+  position: relative;
+}
+
+.profileBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 6px var(--space-md) 6px 6px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.profileBtn:hover {
+  border-color: var(--color-primary);
+  background: var(--color-canvas);
+}
+
+/* Avatar with Role Badge */
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatarInitials {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: var(--font-bold);
+  color: white;
+}
+
+/* Role colors */
+.adminAvatar {
+  background: linear-gradient(135deg, #7c3aed 0%, #c084fc 50%, #fbbf24 100%);
+}
+
+.teacherAvatar {
+  background: var(--color-primary);
+}
+
+.studentAvatar {
+  background: #1565c0;
+}
+
+/* Role Badge */
+.roleBadge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+  background: var(--color-surface-card);
+  border: 2px solid var(--color-surface-card);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.userName {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-bold);
+  color: var(--color-ink);
+  line-height: 1.2;
+}
+
+.userRole {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.chevron {
+  color: var(--color-muted);
+  transition: transform var(--transition-fast);
+}
+
+.chevronOpen { transform: rotate(180deg); }
+
+/* Dropdown */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 240px;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.dropdownHeader {
+  padding: var(--space-lg);
+  background: var(--color-canvas);
+}
+
+.dropdownName {
+  font-family: var(--font-body);
+  font-weight: var(--font-bold);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+  margin: 0 0 2px 0;
+}
+
+.dropdownEmail {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.dropdownDivider {
+  height: 1px;
+  background: var(--color-border-soft);
+}
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.dropdownItem:hover {
+  background: var(--color-canvas);
+}
+
+.logoutItem {
+  color: #c64545;
+}
+
+.logoutItem:hover {
+  background: rgba(198, 69, 69, 0.08);
+}
+
+@media (max-width: 768px) {
+  .userInfo { display: none; }
+}
+/* ======================================
+   KEYBOARD FOCUS STYLES
+   ====================================== */
+
+.profileBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-full);
+}
+
+.dropdownItem:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+  background: var(--color-canvas);
+}
+
+.menuBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+/* ======================================
+   KEYBOARD FOCUS STYLES
+   ====================================== */
+.profileBtn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: var(--radius-full); }
+.dropdownItem:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; background: var(--color-canvas); }
+.menuBtn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

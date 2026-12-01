@@ -1,0 +1,30 @@
+.container {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.container > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  .container {
+    bottom: var(--space-md);
+    right: var(--space-md);
+    left: var(--space-md);
+  }
+}
+@media (max-width: 480px) {
+  .container {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    max-width: unset;
+  }
+}

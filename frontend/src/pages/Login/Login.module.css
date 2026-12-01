@@ -1,0 +1,441 @@
+/* ======================================
+   LOGIN PAGE — Professional Redesign
+   ====================================== */
+
+.loginWrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ======================================
+   WELCOME SECTION
+   ====================================== */
+.welcomeSection {
+  margin-bottom: var(--space-xl);
+}
+
+.welcomeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background: rgba(204, 120, 92, 0.08);
+  border: 1px solid rgba(204, 120, 92, 0.15);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-lg);
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-primary);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.welcomeTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-ink);
+  margin: 0 0 var(--space-sm) 0;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.welcomeText {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--color-muted);
+  margin: 0;
+  line-height: 1.6;
+  max-width: 380px;
+}
+
+/* ======================================
+   LOGIN CARD
+   ====================================== */
+.loginCard {
+  position: relative;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xxl);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardGlow {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(204, 120, 92, 0.4), transparent);
+  pointer-events: none;
+}
+
+/* ======================================
+   ERROR ALERT
+   ====================================== */
+.errorAlert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: rgba(198, 69, 69, 0.06);
+  border: 1px solid rgba(198, 69, 69, 0.18);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-xl);
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  color: #c64545;
+  line-height: 1.4;
+}
+
+/* Session timeout / expiry banner */
+.sessionAlert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  background: rgba(232, 165, 90, 0.12);
+  border: 1px solid rgba(232, 165, 90, 0.35);
+  border-radius: var(--radius-md);
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-xl);
+  color: #92400e;
+}
+
+.sessionAlertTitle {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-bold);
+  margin: 0 0 2px;
+  color: #78350f;
+}
+
+.sessionAlertText {
+  font-family: var(--font-body);
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.45;
+  color: #92400e;
+}
+
+/* ======================================
+   FORM
+   ====================================== */
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.fieldLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fieldLabel {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-bold);
+  color: var(--color-ink);
+}
+
+.forgotLink {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.forgotLink:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+/* Field Input Wrapper */
+.fieldWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fieldWrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(204, 120, 92, 0.1);
+}
+
+.fieldWrapper.fieldError {
+  border-color: #c64545;
+}
+
+.fieldWrapper.fieldError:focus-within {
+  box-shadow: 0 0 0 3px rgba(198, 69, 69, 0.1);
+}
+
+.fieldWrapper.fieldSuccess {
+  border-color: #5db872;
+}
+
+.fieldInput {
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  color: var(--color-ink);
+}
+
+.fieldInput::placeholder {
+  color: var(--color-disabled);
+}
+
+.fieldInput:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Password Toggle */
+.passwordToggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.passwordToggle:hover {
+  color: var(--color-ink);
+}
+
+/* Field Hint */
+.fieldHint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #c64545;
+  margin-top: 2px;
+}
+
+/* ======================================
+   SUBMIT BUTTON
+   ====================================== */
+.submitButton {
+  width: 100% !important;
+  margin-top: var(--space-sm);
+  height: 50px !important;
+  font-size: var(--text-body) !important;
+}
+
+/* ======================================
+   DIVIDER
+   ====================================== */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin: var(--space-xl) 0;
+}
+
+.dividerLine {
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-soft);
+}
+
+.dividerText {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: var(--font-bold);
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ======================================
+   DEMO CARDS
+   ====================================== */
+.demoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.demoCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: var(--space-lg) var(--space-sm);
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demoCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.demoCardAdmin:hover {
+  border-color: #7c3aed;
+  background: rgba(124, 58, 237, 0.04);
+}
+
+.demoCardTeacher:hover {
+  border-color: #cc785c;
+  background: rgba(204, 120, 92, 0.04);
+}
+
+.demoCardStudent:hover {
+  border-color: #1565c0;
+  background: rgba(21, 101, 192, 0.04);
+}
+
+.demoIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demoCardAdmin .demoIcon {
+  background: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+}
+
+.demoCardTeacher .demoIcon {
+  background: rgba(204, 120, 92, 0.12);
+  color: #cc785c;
+}
+
+.demoCardStudent .demoIcon {
+  background: rgba(21, 101, 192, 0.12);
+  color: #1565c0;
+}
+
+.demoLabel {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  color: var(--color-ink);
+}
+
+.demoHint {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-muted);
+  text-align: center;
+  margin: var(--space-md) 0 0;
+}
+
+/* ======================================
+   REGISTER PROMPT
+   ====================================== */
+.registerPrompt {
+  font-family: var(--font-body);
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  text-align: center;
+  margin: var(--space-xl) 0 0;
+}
+
+.registerLink {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: var(--font-bold);
+  transition: color 0.15s ease;
+}
+
+.registerLink:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+/* ======================================
+   RESPONSIVE
+   ====================================== */
+@media (max-width: 768px) {
+  .welcomeTitle {
+    font-size: var(--text-display-lg);
+  }
+
+  .loginCard {
+    padding: var(--space-xl);
+  }
+}
+
+@media (max-width: 480px) {
+  .welcomeTitle {
+    font-size: var(--text-display-md);
+  }
+
+  .welcomeText {
+    font-size: var(--text-body-sm);
+  }
+
+  .loginCard {
+    padding: var(--space-lg);
+    border-radius: var(--radius-md);
+  }
+
+  .demoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .demoCard {
+    flex-direction: row;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    justify-content: flex-start;
+  }
+
+  .demoIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .submitButton {
+    height: 48px !important;
+  }
+}
