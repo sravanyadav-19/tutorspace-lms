@@ -755,3 +755,291 @@
   color: #d32f2f;
   margin-top: 4px;
 }
+/* ================================
+   QUIZ BUILDER PRODUCTIVITY UI
+================================ */
+.builderStickyBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  margin: calc(var(--space-md) * -1) calc(var(--space-md) * -1) var(--space-xl);
+  background: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.builderStats,
+.builderToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.builderStatChip,
+.builderWarnChip,
+.builderDraftChip {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+}
+
+.builderStatChip {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+}
+
+.builderWarnChip {
+  background: rgba(198, 69, 69, 0.1);
+  color: var(--color-error);
+}
+
+.builderDraftChip {
+  color: var(--color-muted);
+  font-weight: var(--font-regular);
+}
+
+.toolbarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+  cursor: pointer;
+}
+
+.toolbarBtn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.toolbarBtnActive {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.toolbarBtnActive:hover {
+  color: var(--color-on-primary);
+}
+
+.bulkImportBox {
+  padding: var(--space-lg);
+  margin-bottom: var(--space-xl);
+  background: var(--color-canvas);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.bulkImportHint {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.bulkImportActions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.questionCollapseBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
+.incompleteDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-error);
+  flex-shrink: 0;
+}
+
+.collapsedPreview {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.iconActionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-card);
+  color: var(--color-body);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+  cursor: pointer;
+}
+
+.iconActionBtn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.iconActionBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.optionsHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-sm);
+}
+
+.addOptionBtn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+  cursor: pointer;
+  padding: 0;
+}
+
+.addOptionBtn:hover {
+  text-decoration: underline;
+}
+
+.correctRadio {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-success);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.optionRowCorrect {
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+  background: rgba(93, 184, 114, 0.08);
+}
+
+.removeOptionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  padding: var(--space-xs);
+}
+
+.removeOptionBtn:hover {
+  color: var(--color-error);
+}
+
+/* Student Preview inside Builder */
+.studentPreview {
+  margin-bottom: var(--space-xl);
+}
+
+.previewHeader {
+  padding: var(--space-lg);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-lg);
+}
+
+.previewBadge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.previewTitle {
+  font-size: var(--text-display-md);
+  margin-bottom: var(--space-xs);
+}
+
+.previewDesc,
+.previewMeta {
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  margin-top: var(--space-xs);
+}
+
+.previewList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.previewCard {
+  padding: var(--space-lg);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.previewQHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-caption);
+  font-weight: var(--font-bold);
+  color: var(--color-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.previewQText {
+  font-size: var(--text-body);
+  color: var(--color-ink);
+  margin-bottom: var(--space-md);
+}
+
+.previewOptions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.previewOption {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body-sm);
+}
+
+.previewOptionCorrect {
+  border-color: var(--color-success);
+  background: rgba(93, 184, 114, 0.1);
+  font-weight: var(--font-bold);
+}

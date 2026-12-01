@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { BookOpen, PlusCircle, Pencil, Trash2, Play, Pause, BarChart3, ClipboardList, Clock, AlertCircle, X, CheckCircle, Hourglass, ExternalLink } from 'lucide-react'
+import { BookOpen, PlusCircle, Pencil, Trash2, Play, Pause, BarChart3, ClipboardList, Clock, AlertCircle, X, CheckCircle, Hourglass, ExternalLink, Copy, ChevronUp, ChevronDown, Eye, FileUp, RotateCcw } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import DashboardLayout from '../../../components/layout/DashboardLayout'
 import Button from '../../../components/shared/Button'
@@ -37,6 +37,55 @@ const TeacherQuiz = () => {
   const [releaseModal, setReleaseModal] = useState({ open: false, quizId: null, title: '' })
   const [deleting, setDeleting] = useState(null)
   const [releasing, setReleasing] = useState(null)
+
+  // Quiz Builder productivity states
+  const [collapsedQuestions, setCollapsedQuestions] = useState({})
+  const [previewMode, setPreviewMode] = useState(false)
+  const [showBulkImport, setShowBulkImport] = useState(false)
+  const [bulkText, setBulkText] = useState('')
+  const [draftSavedAt, setDraftSavedAt] = useState(null)
+
+  const draftKey = selectedClass?.id ? `tutorspace_quiz_draft_${selectedClass.id}` : null
+
+  // Restore draft when opening builder for a class
+  useEffect(() => {
+    if (!showCreateForm || !draftKey) return
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (!raw) return
+      const saved = JSON.parse(raw)
+      if (saved && (saved.quizTitle || (Array.isArray(saved.questions) && saved.questions.some(q => q.questionText)))) {
+        setQuizTitle(saved.quizTitle || '')
+        setQuizDescription(saved.quizDescription || '')
+        setTimeLimit(saved.timeLimit || '')
+        if (Array.isArray(saved.questions) && saved.questions.length > 0) {
+          setQuestions(saved.questions)
+        }
+        setDraftSavedAt(saved.savedAt || null)
+      }
+    } catch { /* ignore corrupted draft */ }
+  }, [showCreateForm, draftKey])
+
+  // Auto-save draft while editing
+  useEffect(() => {
+    if (!showCreateForm || !draftKey) return
+    const hasContent =
+      quizTitle.trim() ||
+      quizDescription.trim() ||
+      (questions || []).some(q => q?.questionText?.trim() || (q?.options || []).some(o => o?.trim()))
+    if (!hasContent) return
+    const timer = setTimeout(() => {
+      try {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ quizTitle, quizDescription, timeLimit, questions, savedAt: now })
+        )
+        setDraftSavedAt(now)
+      } catch { /* ignore quota */ }
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [showCreateForm, draftKey, quizTitle, quizDescription, timeLimit, questions])
 
   useEffect(() => { fetchClasses() }, [])
   useEffect(() => { if (selectedClass?.id) fetchQuizzes(selectedClass.id) }, [selectedClass])
@@ -95,8 +144,176 @@ const TeacherQuiz = () => {
 
   const addQuestion = () => setQuestions(prev => [...(prev || []), { questionText: '', questionType: 'multiple_choice', options: ['', '', '', ''], correctAnswer: '', points: 1 }])
   const removeQuestion = (index) => { if ((questions || []).length <= 1) return; setQuestions(prev => (prev || []).filter((_, i) => i !== index)) }
+  const duplicateQuestion = (index) => {
+    setQuestions(prev => {
+      const list = [...(prev || [])]
+      const copy = { ...list[index], options: [...(list[index]?.options || ['', '', '', ''])] }
+      list.splice(index + 1, 0, copy)
+      return list
+    })
+  }
+  const moveQuestion = (index, direction) => {
+    setQuestions(prev => {
+      const list = [...(prev || [])]
+      const target = index + direction
+      if (target < 0 || target >= list.length) return list
+      ;[list[index], list[target]] = [list[target], list[index]]
+      return list
+    })
+  }
   const updateQuestion = (index, field, value) => setQuestions(prev => (prev || []).map((q, i) => (i === index ? { ...q, [field]: value } : q)))
-  const updateOption = (qIndex, optIndex, value) => setQuestions(prev => (prev || []).map((q, i) => { if (i !== qIndex) return q; const newOptions = Array.isArray(q.options) ? [...q.options] : ['', '', '', '']; newOptions[optIndex] = value; return { ...q, options: newOptions } }))
+  const updateOption = (qIndex, optIndex, value) => {
+    setQuestions(prev => (prev || []).map((q, i) => {
+      if (i !== qIndex) return q
+      const newOptions = Array.isArray(q.options) ? [...q.options] : ['', '', '', '']
+      const oldVal = newOptions[optIndex]
+      newOptions[optIndex] = value
+      const nextCorrect = q.correctAnswer && q.correctAnswer === oldVal ? value : q.correctAnswer
+      return { ...q, options: newOptions, correctAnswer: nextCorrect }
+    }))
+  }
+  const addOption = (qIndex) => {
+    setQuestions(prev => (prev || []).map((q, i) => {
+      if (i !== qIndex) return q
+      const opts = Array.isArray(q.options) ? [...q.options] : ['', '']
+      if (opts.length >= 6) return q
+      return { ...q, options: [...opts, ''] }
+    }))
+  }
+  const removeOption = (qIndex, optIndex) => {
+    setQuestions(prev => (prev || []).map((q, i) => {
+      if (i !== qIndex) return q
+      const opts = Array.isArray(q.options) ? [...q.options] : ['', '']
+      if (opts.length <= 2) return q
+      const removed = opts[optIndex]
+      const nextOpts = opts.filter((_, idx) => idx !== optIndex)
+      return { ...q, options: nextOpts, correctAnswer: q.correctAnswer === removed ? '' : q.correctAnswer }
+    }))
+  }
+  const isTrueFalseQuestion = (q) =>
+    Array.isArray(q?.options) &&
+    q.options.length === 2 &&
+    q.options[0] === 'True' &&
+    q.options[1] === 'False'
+
+  const applyTrueFalsePreset = (qIndex) => {
+    setQuestions(prev => (prev || []).map((q, i) => {
+      if (i !== qIndex) return q
+      if (isTrueFalseQuestion(q)) {
+        // Revert back to previous options (or 4 blank MCQ options)
+        const restoredOpts =
+          Array.isArray(q._prevOptions) && q._prevOptions.length >= 2
+            ? [...q._prevOptions]
+            : ['', '', '', '']
+        return {
+          ...q,
+          options: restoredOpts,
+          correctAnswer: q._prevCorrectAnswer || '',
+          _prevOptions: undefined,
+          _prevCorrectAnswer: undefined
+        }
+      }
+      return {
+        ...q,
+        _prevOptions: Array.isArray(q.options) ? [...q.options] : ['', '', '', ''],
+        _prevCorrectAnswer: q.correctAnswer || '',
+        options: ['True', 'False'],
+        correctAnswer: 'True'
+      }
+    }))
+  }
+  const toggleCollapseQuestion = (qIndex) => {
+    setCollapsedQuestions(prev => ({ ...prev, [qIndex]: !prev[qIndex] }))
+  }
+  const setAllCollapsed = (collapsed) => {
+    const next = {}
+    ;(questions || []).forEach((_, idx) => { next[idx] = collapsed })
+    setCollapsedQuestions(next)
+  }
+  const discardDraft = () => {
+    if (draftKey) localStorage.removeItem(draftKey)
+    setQuizTitle(''); setQuizDescription(''); setTimeLimit('')
+    setQuestions([{ questionText: '', questionType: 'multiple_choice', options: ['', '', '', ''], correctAnswer: '', points: 1 }])
+    setQuizTouched({}); setCollapsedQuestions({}); setDraftSavedAt(null); setPreviewMode(false)
+    toast.info('Draft cleared')
+  }
+  const handleBulkImport = () => {
+    const lines = bulkText
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .split('\n')
+      .map(l => l.trim())
+      .filter(Boolean)
+
+    const parsed = []
+    let current = null
+
+    const finalizeCurrent = () => {
+      if (!current) return
+      if (current.qText && current.opts.length >= 2) {
+        let correctAnswer = ''
+        const ans = current.answerRaw
+        if (/^[A-Fa-f]$/.test(ans)) {
+          const idx = ans.toUpperCase().charCodeAt(0) - 65
+          correctAnswer = current.opts[idx] || ''
+        } else if (ans) {
+          correctAnswer =
+            current.opts.find(o => o.toLowerCase() === ans.toLowerCase()) || ans
+        }
+        parsed.push({
+          questionText: current.qText,
+          questionType: 'multiple_choice',
+          options: current.opts.slice(0, 6),
+          correctAnswer,
+          points: 1
+        })
+      }
+      current = null
+    }
+
+    lines.forEach((line) => {
+      if (/^(?:answer|ans|correct)\s*[:\-]/i.test(line)) {
+        if (current) {
+          current.answerRaw = line.replace(/^(?:answer|ans|correct)\s*[:\-]\s*/i, '').trim()
+          finalizeCurrent()
+        }
+      } else if (/^[A-Fa-f][\)\.\:\-]\s+/.test(line)) {
+        if (current) {
+          current.opts.push(line.replace(/^[A-Fa-f][\)\.\:\-]\s+/, '').trim())
+        }
+      } else {
+        // New question line (even if there was no blank line or no Answer line)
+        if (current && current.opts.length >= 2) {
+          finalizeCurrent()
+        }
+        const cleanedQ = line.replace(/^(?:Q\d*[\.\)\:\-]?|\d+[\.\)])\s*/i, '').trim()
+        if (!current) {
+          current = { qText: cleanedQ, opts: [], answerRaw: '' }
+        } else {
+          current.qText = `${current.qText} ${cleanedQ}`.trim()
+        }
+      }
+    })
+    finalizeCurrent()
+
+    if (parsed.length === 0) {
+      toast.error('Could not parse questions. Use format: Question, A) Option, B) Option, Answer: B.')
+      return
+    }
+    setQuestions(prev => {
+      const isInitialEmpty = prev.length === 1 && !prev[0].questionText.trim() && prev[0].options.every(o => !o.trim())
+      return isInitialEmpty ? parsed : [...prev, ...parsed]
+    })
+    setBulkText('')
+    setShowBulkImport(false)
+    toast.success(`Imported ${parsed.length} question${parsed.length === 1 ? '' : 's'}!`)
+  }
+
+  const totalBuilderPoints = (questions || []).reduce((sum, q) => sum + (parseInt(q?.points, 10) || 1), 0)
+  const incompleteQuestionCount = (questions || []).filter((q) => {
+    const filledOpts = (q?.options || []).filter(o => typeof o === 'string' && o.trim() !== '')
+    return !q?.questionText?.trim() || !q?.correctAnswer?.trim() || filledOpts.length < 2
+  }).length
 
   const getQuestionError = (qIndex, field) => { if (!quizTouched.questions?.[qIndex]?.[field]) return ''; return quizErrors.questions?.[qIndex]?.[field] || '' }
   const touchQuestionField = (qIndex, field) => setQuizTouched(prev => { const qs = prev.questions ? [...prev.questions] : []; if (!qs[qIndex]) qs[qIndex] = {}; qs[qIndex] = { ...qs[qIndex], [field]: true }; return { ...prev, questions: qs } })
@@ -127,6 +344,8 @@ const TeacherQuiz = () => {
         setQuizzes(prev => [createdQuiz, ...(prev || [])])
       }
       toast.success('Quiz created successfully!')
+      if (draftKey) localStorage.removeItem(draftKey)
+      setDraftSavedAt(null); setPreviewMode(false); setCollapsedQuestions({})
       setShowCreateForm(false); setQuizTitle(''); setQuizDescription(''); setTimeLimit('')
       setQuestions([{ questionText: '', questionType: 'multiple_choice', options: ['', '', '', ''], correctAnswer: '', points: 1 }]); setQuizTouched({})
     } catch (err) {
@@ -272,137 +491,296 @@ const TeacherQuiz = () => {
             <div className={styles.mainContent}>
               {showCreateForm && (
                 <div className={styles.createForm}>
+                  <div className={styles.builderStickyBar}>
+                    <div className={styles.builderStats}>
+                      <span className={styles.builderStatChip}>{(questions || []).length} Qs</span>
+                      <span className={styles.builderStatChip}>{totalBuilderPoints} pts</span>
+                      {incompleteQuestionCount > 0 && (
+                        <span className={styles.builderWarnChip}>{incompleteQuestionCount} incomplete</span>
+                      )}
+                      {draftSavedAt && (
+                        <span className={styles.builderDraftChip}>Draft saved {draftSavedAt}</span>
+                      )}
+                    </div>
+                    <div className={styles.builderToolbar}>
+                      <button
+                        type="button"
+                        className={styles.toolbarBtn}
+                        onClick={() => setShowBulkImport(v => !v)}
+                      >
+                        <FileUp size={14} /> Bulk Paste
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.toolbarBtn} ${previewMode ? styles.toolbarBtnActive : ''}`}
+                        onClick={() => setPreviewMode(v => !v)}
+                      >
+                        <Eye size={14} /> {previewMode ? 'Edit' : 'Preview'}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.toolbarBtn}
+                        onClick={() => setAllCollapsed(Object.values(collapsedQuestions).filter(Boolean).length < (questions || []).length)}
+                      >
+                        {Object.values(collapsedQuestions).filter(Boolean).length < (questions || []).length ? 'Collapse All' : 'Expand All'}
+                      </button>
+                      {draftSavedAt && (
+                        <button type="button" className={styles.toolbarBtn} onClick={discardDraft} title="Discard saved draft">
+                          <RotateCcw size={14} /> Discard
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
                   <h2 className={styles.formTitle}>
                     <Pencil size={18} style={{ marginRight: '6px' }} />
                     New Quiz Builder for {selectedClass?.name}
                   </h2>
 
-                  <div className={styles.formSection}>
-                    <h3 className={styles.formSectionTitle}>1. Quiz Details</h3>
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Quiz Title *</label>
-                      <input
-                        ref={titleInputRef}
-                        type="text"
-                        className={`${styles.formInput} ${quizTouched.title && quizErrors.title ? styles.inputError : ''}`}
-                        placeholder="e.g. Midterm Examination, Chapter 3 Quiz..."
-                        value={quizTitle}
-                        onChange={(e) => setQuizTitle(e.target.value)}
-                        onBlur={() => touchQuizField('title')}
-                      />
-                      {quizTouched.title && quizErrors.title && <span className={styles.inlineError} role="alert">{quizErrors.title}</span>}
-                    </div>
-
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>Instructions / Description (Optional)</label>
+                  {showBulkImport && (
+                    <div className={styles.bulkImportBox}>
+                      <p className={styles.bulkImportHint}>
+                        Paste multiple questions separated by a blank line (format: Question, A) Option, B) Option..., Answer: B).
+                      </p>
                       <textarea
                         className={styles.formTextarea}
-                        placeholder="Instructions for students taking this quiz..."
-                        value={quizDescription}
-                        onChange={(e) => setQuizDescription(e.target.value)}
-                        rows={3}
+                        rows={6}
+                        placeholder={'1. What is the time complexity of binary search?\nA) O(n)\nB) O(log n)\nC) O(n^2)\nD) O(1)\nAnswer: B'}
+                        value={bulkText}
+                        onChange={(e) => setBulkText(e.target.value)}
                       />
+                      <div className={styles.bulkImportActions}>
+                        <Button variant="primary" size="sm" type="button" onClick={handleBulkImport} disabled={!bulkText.trim()}>
+                          Parse &amp; Add Questions
+                        </Button>
+                        <Button variant="secondary" size="sm" type="button" onClick={() => setShowBulkImport(false)}>
+                          Close
+                        </Button>
+                      </div>
                     </div>
+                  )}
 
-                    <div className={styles.formGroup}>
-                      <label className={styles.formLabel}>
-                        <Clock size={14} style={{ marginRight: '4px' }} />
-                        Time Limit (minutes, leave empty for untimed)
-                      </label>
-                      <input
-                        type="number"
-                        className={styles.formInput}
-                        placeholder="e.g. 15"
-                        value={timeLimit}
-                        onChange={(e) => setTimeLimit(e.target.value)}
-                        min="1"
-                        max="300"
-                        style={{ maxWidth: '200px' }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.formSection}>
-                    <div className={styles.questionsHeader}>
-                      <h3 className={styles.formSectionTitle}>2. Questions ({(questions || []).length})</h3>
-                      <button className={styles.addQuestionBtn} onClick={addQuestion} type="button">
-                        <PlusCircle size={14} style={{ marginRight: '4px' }} /> Add Question
-                      </button>
-                    </div>
-
-                    <div className={styles.questionsList}>
-                      {(questions || []).map((q, qIndex) => (
-                        <div key={qIndex} className={styles.questionCard}>
-                          <div className={styles.questionHeader}>
-                            <span className={styles.questionNumber}>Question {qIndex + 1}</span>
-                            <div className={styles.questionControls}>
-                              <input
-                                type="number"
-                                className={styles.pointsInput}
-                                value={q?.points || 1}
-                                onChange={(e) => updateQuestion(qIndex, 'points', e.target.value)}
-                                min="1"
-                                max="100"
-                              />
-                              <span className={styles.pointsLabel}>pt(s)</span>
-                              {(questions || []).length > 1 && (
-                                <button className={styles.removeQuestionBtn} onClick={() => removeQuestion(qIndex)} type="button">
-                                  <X size={14} />
-                                </button>
-                              )}
+                  {previewMode ? (
+                    <div className={styles.studentPreview}>
+                      <div className={styles.previewHeader}>
+                        <span className={styles.previewBadge}>Student Preview</span>
+                        <h3 className={styles.previewTitle}>{quizTitle || 'Untitled Quiz'}</h3>
+                        {quizDescription && <p className={styles.previewDesc}>{quizDescription}</p>}
+                        <p className={styles.previewMeta}>
+                          {(questions || []).length} questions • {totalBuilderPoints} total points
+                          {timeLimit ? ` • ${timeLimit} min limit` : ' • No time limit'}
+                        </p>
+                      </div>
+                      <div className={styles.previewList}>
+                        {(questions || []).map((q, idx) => (
+                          <div key={idx} className={styles.previewCard}>
+                            <div className={styles.previewQHead}>
+                              <span>Question {idx + 1}</span>
+                              <span>{q?.points || 1} pt(s)</span>
                             </div>
-                          </div>
-
-                          <div className={styles.formGroup}>
-                            <label className={styles.formLabel}>Question Text *</label>
-                            <textarea
-                              className={`${styles.formTextarea} ${getQuestionError(qIndex, 'questionText') ? styles.inputError : ''}`}
-                              placeholder="Enter question prompt here..."
-                              value={q?.questionText || ''}
-                              onChange={(e) => updateQuestion(qIndex, 'questionText', e.target.value)}
-                              onBlur={() => touchQuestionField(qIndex, 'questionText')}
-                              rows={2}
-                            />
-                            {getQuestionError(qIndex, 'questionText') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'questionText')}</span>}
-                          </div>
-
-                          <div className={styles.formGroup}>
-                            <label className={styles.formLabel}>Multiple Choice Options</label>
-                            <div className={styles.optionsList}>
-                              {(Array.isArray(q?.options) ? q.options : []).map((opt, optIndex) => (
-                                <div key={optIndex} className={styles.optionRow}>
-                                  <span className={styles.optionLabel}>{String.fromCharCode(65 + optIndex)}.</span>
-                                  <input
-                                    type="text"
-                                    className={styles.optionInput}
-                                    placeholder={`Option ${String.fromCharCode(65 + optIndex)}`}
-                                    value={opt || ''}
-                                    onChange={(e) => updateOption(qIndex, optIndex, e.target.value)}
-                                  />
+                            <p className={styles.previewQText}>{q?.questionText || '(No question text yet)'}</p>
+                            <div className={styles.previewOptions}>
+                              {(q?.options || []).filter(o => o?.trim()).map((opt, oi) => (
+                                <div
+                                  key={oi}
+                                  className={`${styles.previewOption} ${q?.correctAnswer === opt ? styles.previewOptionCorrect : ''}`}
+                                >
+                                  <span>{String.fromCharCode(65 + oi)}.</span> {opt}
                                 </div>
                               ))}
                             </div>
-                            {getQuestionError(qIndex, 'options') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'options')}</span>}
                           </div>
-
-                          <div className={styles.formGroup}>
-                            <label className={styles.formLabel}>
-                              <CheckCircle size={14} style={{ marginRight: '4px' }} /> Exact Correct Answer *
-                            </label>
-                            <input
-                              type="text"
-                              className={`${styles.formInput} ${getQuestionError(qIndex, 'correctAnswer') ? styles.inputError : ''} ${styles.correctAnswerInput}`}
-                              placeholder="Type the exact correct answer matching one of the options above..."
-                              value={q?.correctAnswer || ''}
-                              onChange={(e) => updateQuestion(qIndex, 'correctAnswer', e.target.value)}
-                              onBlur={() => touchQuestionField(qIndex, 'correctAnswer')}
-                            />
-                            {getQuestionError(qIndex, 'correctAnswer') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'correctAnswer')}</span>}
-                          </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <>
+                      <div className={styles.formSection}>
+                        <h3 className={styles.formSectionTitle}>1. Quiz Details</h3>
+                        <div className={styles.formGroup}>
+                          <label className={styles.formLabel}>Quiz Title *</label>
+                          <input
+                            ref={titleInputRef}
+                            type="text"
+                            className={`${styles.formInput} ${quizTouched.title && quizErrors.title ? styles.inputError : ''}`}
+                            placeholder="e.g. Midterm Examination, Chapter 3 Quiz..."
+                            value={quizTitle}
+                            onChange={(e) => setQuizTitle(e.target.value)}
+                            onBlur={() => touchQuizField('title')}
+                          />
+                          {quizTouched.title && quizErrors.title && <span className={styles.inlineError} role="alert">{quizErrors.title}</span>}
+                        </div>
+
+                        <div className={styles.formGroup}>
+                          <label className={styles.formLabel}>Instructions / Description (Optional)</label>
+                          <textarea
+                            className={styles.formTextarea}
+                            placeholder="Instructions for students taking this quiz..."
+                            value={quizDescription}
+                            onChange={(e) => setQuizDescription(e.target.value)}
+                            rows={3}
+                          />
+                        </div>
+
+                        <div className={styles.formGroup}>
+                          <label className={styles.formLabel}>
+                            <Clock size={14} style={{ marginRight: '4px' }} />
+                            Time Limit (minutes, leave empty for untimed)
+                          </label>
+                          <input
+                            type="number"
+                            className={styles.formInput}
+                            placeholder="e.g. 15"
+                            value={timeLimit}
+                            onChange={(e) => setTimeLimit(e.target.value)}
+                            min="1"
+                            max="300"
+                            style={{ maxWidth: '200px' }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className={styles.formSection}>
+                        <div className={styles.questionsHeader}>
+                          <h3 className={styles.formSectionTitle}>2. Questions ({(questions || []).length})</h3>
+                          <button className={styles.addQuestionBtn} onClick={addQuestion} type="button">
+                            <PlusCircle size={14} style={{ marginRight: '4px' }} /> Add Question
+                          </button>
+                        </div>
+
+                        <div className={styles.questionsList}>
+                          {(questions || []).map((q, qIndex) => {
+                            const isCollapsed = Boolean(collapsedQuestions[qIndex])
+                            const opts = Array.isArray(q?.options) ? q.options : ['', '']
+                            const isIncomplete = !q?.questionText?.trim() || !q?.correctAnswer?.trim() || opts.filter(o => o?.trim()).length < 2
+
+                            return (
+                              <div key={qIndex} className={styles.questionCard}>
+                                <div className={styles.questionHeader}>
+                                  <button
+                                    type="button"
+                                    className={styles.questionCollapseBtn}
+                                    onClick={() => toggleCollapseQuestion(qIndex)}
+                                  >
+                                    {isCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+                                    <span className={styles.questionNumber}>Question {qIndex + 1}</span>
+                                    {isIncomplete && <span className={styles.incompleteDot} title="Incomplete question" />}
+                                    {isCollapsed && q?.questionText && (
+                                      <span className={styles.collapsedPreview}>{q.questionText.slice(0, 60)}</span>
+                                    )}
+                                  </button>
+
+                                  <div className={styles.questionControls}>
+                                    <button
+                                      type="button"
+                                      className={`${styles.iconActionBtn} ${isTrueFalseQuestion(q) ? styles.toolbarBtnActive : ''}`}
+                                      onClick={() => applyTrueFalsePreset(qIndex)}
+                                      title={isTrueFalseQuestion(q) ? 'Revert back to MCQ options' : 'Switch to True/False options'}
+                                    >
+                                      {isTrueFalseQuestion(q) ? 'MCQ' : 'T/F'}
+                                    </button>
+                                    <button type="button" className={styles.iconActionBtn} onClick={() => moveQuestion(qIndex, -1)} disabled={qIndex === 0} title="Move up" aria-label="Move question up">
+                                      <ChevronUp size={14} />
+                                    </button>
+                                    <button type="button" className={styles.iconActionBtn} onClick={() => moveQuestion(qIndex, 1)} disabled={qIndex === (questions || []).length - 1} title="Move down" aria-label="Move question down">
+                                      <ChevronDown size={14} />
+                                    </button>
+                                    <button type="button" className={styles.iconActionBtn} onClick={() => duplicateQuestion(qIndex)} title="Duplicate question" aria-label="Duplicate question">
+                                      <Copy size={14} />
+                                    </button>
+                                    <input
+                                      type="number"
+                                      className={styles.pointsInput}
+                                      value={q?.points || 1}
+                                      onChange={(e) => updateQuestion(qIndex, 'points', e.target.value)}
+                                      min="1"
+                                      max="100"
+                                    />
+                                    <span className={styles.pointsLabel}>pt(s)</span>
+                                    {(questions || []).length > 1 && (
+                                      <button className={styles.removeQuestionBtn} onClick={() => removeQuestion(qIndex)} type="button" aria-label="Delete question">
+                                        <X size={14} />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {!isCollapsed && (
+                                  <>
+                                    <div className={styles.formGroup}>
+                                      <label className={styles.formLabel}>Question Text *</label>
+                                      <textarea
+                                        className={`${styles.formTextarea} ${getQuestionError(qIndex, 'questionText') ? styles.inputError : ''}`}
+                                        placeholder="Enter question prompt here..."
+                                        value={q?.questionText || ''}
+                                        onChange={(e) => updateQuestion(qIndex, 'questionText', e.target.value)}
+                                        onBlur={() => touchQuestionField(qIndex, 'questionText')}
+                                        rows={2}
+                                      />
+                                      {getQuestionError(qIndex, 'questionText') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'questionText')}</span>}
+                                    </div>
+
+                                    <div className={styles.formGroup}>
+                                      <div className={styles.optionsHeaderRow}>
+                                        <label className={styles.formLabel}>Options (click the circle to mark the correct answer) *</label>
+                                        {opts.length < 6 && (
+                                          <button type="button" className={styles.addOptionBtn} onClick={() => addOption(qIndex)}>
+                                            + Add Option
+                                          </button>
+                                        )}
+                                      </div>
+                                      <div className={styles.optionsList}>
+                                        {opts.map((opt, optIndex) => {
+                                          const isCorrect = Boolean(opt?.trim() && q?.correctAnswer === opt)
+                                          return (
+                                            <div key={optIndex} className={`${styles.optionRow} ${isCorrect ? styles.optionRowCorrect : ''}`}>
+                                              <input
+                                                type="radio"
+                                                name={`correct-${qIndex}`}
+                                                className={styles.correctRadio}
+                                                checked={isCorrect}
+                                                disabled={!opt?.trim()}
+                                                onChange={() => {
+                                                  updateQuestion(qIndex, 'correctAnswer', opt)
+                                                  touchQuestionField(qIndex, 'correctAnswer')
+                                                }}
+                                                title={opt?.trim() ? 'Mark as correct answer' : 'Type option text first'}
+                                                aria-label={`Mark option ${String.fromCharCode(65 + optIndex)} as correct`}
+                                              />
+                                              <span className={styles.optionLabel}>{String.fromCharCode(65 + optIndex)}.</span>
+                                              <input
+                                                type="text"
+                                                className={styles.optionInput}
+                                                placeholder={`Option ${String.fromCharCode(65 + optIndex)}`}
+                                                value={opt || ''}
+                                                onChange={(e) => updateOption(qIndex, optIndex, e.target.value)}
+                                              />
+                                              {opts.length > 2 && (
+                                                <button
+                                                  type="button"
+                                                  className={styles.removeOptionBtn}
+                                                  onClick={() => removeOption(qIndex, optIndex)}
+                                                  aria-label={`Remove option ${String.fromCharCode(65 + optIndex)}`}
+                                                >
+                                                  <X size={14} />
+                                                </button>
+                                              )}
+                                            </div>
+                                          )
+                                        })}
+                                      </div>
+                                      {getQuestionError(qIndex, 'options') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'options')}</span>}
+                                      {getQuestionError(qIndex, 'correctAnswer') && <span className={styles.inlineError} role="alert">{getQuestionError(qIndex, 'correctAnswer')}</span>}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   <div className={styles.formActions}>
                     <Button variant="secondary" onClick={() => setShowCreateForm(false)} type="button">Cancel</Button>
