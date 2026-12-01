@@ -33,6 +33,13 @@ const TakeQuiz = () => {
   const [timeLeft, setTimeLeft] = useState(null)
   const [timerWarning, setTimerWarning] = useState(false)
 
+  // Exam lock / proctoring state
+  const [examStarted, setExamStarted] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [tabSwitchCount, setTabSwitchCount] = useState(0)
+  const [tabWarningMsg, setTabWarningMsg] = useState('')
+  const lastSwitchTsRef = useRef(0)
+
   // Refs avoid stale closures in timer / double-submit races
   const answersRef = useRef({})
   const quizRef = useRef(null)
@@ -77,9 +84,87 @@ const TakeQuiz = () => {
     return () => clearTimer()
   }, [fetchQuiz])
 
+  const enterFullscreen = async () => {
+    try {
+      const el = document.documentElement
+      if (el.requestFullscreen) {
+        await el.requestFullscreen()
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen()
+      }
+      setIsFullscreen(true)
+    } catch {
+      // Browser blocked fullscreen; still allow quiz to start
+    }
+  }
+
+  const exitFullscreenSafe = () => {
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {})
+      }
+    } catch { /* ignore */ }
+  }
+
+  const handleStartExam = async () => {
+    await enterFullscreen()
+    setExamStarted(true)
+  }
+
+  // Track fullscreen changes while exam is active
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+      setIsFullscreen(active)
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange)
+    }
+  }, [])
+
+  // Track tab switches / window focus loss while exam is active
+  useEffect(() => {
+    if (!examStarted || submitted) return undefined
+
+    const recordSwitch = () => {
+      const now = Date.now()
+      // Debounce 1s so visibilitychange + blur don't double-count the same switch
+      if (now - lastSwitchTsRef.current < 1000) return
+      lastSwitchTsRef.current = now
+
+      setTabSwitchCount((prev) => {
+        const next = prev + 1
+        const msg = `You switched tabs or left the quiz window! Total tab switches: ${next}`
+        setTabWarningMsg(msg)
+        toast.error(msg)
+        return next
+      })
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) recordSwitch()
+    }
+    const onBlur = () => {
+      recordSwitch()
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('blur', onBlur)
+    }
+  }, [examStarted, submitted, toast])
+
+  // Exit fullscreen automatically on unmount
+  useEffect(() => () => exitFullscreenSafe(), [])
+
   // Warn if user tries to leave mid-quiz
   useEffect(() => {
-    if (!quiz || submitted) return undefined
+    if (!quiz || !examStarted || submitted) return undefined
     const onBeforeUnload = (e) => {
       e.preventDefault()
       e.returnValue = ''
@@ -116,6 +201,7 @@ const TakeQuiz = () => {
         setSubmitted(true)
         setAutoSubmitted(isAuto)
         setConfirmOpen(false)
+        exitFullscreenSafe()
         if (isAuto) {
           toast.warning('Time is up — your quiz was submitted automatically.')
         } else {
@@ -136,9 +222,9 @@ const TakeQuiz = () => {
     [quizId, buildPayload, toast]
   )
 
-  // Start countdown once quiz with timeLimit is loaded
+  // Start countdown once exam is started and quiz has a timeLimit
   useEffect(() => {
-    if (!quiz?.timeLimit || submitted) return undefined
+    if (!examStarted || !quiz?.timeLimit || submitted) return undefined
 
     const totalSeconds = quiz.timeLimit * 60
     setTimeLeft(totalSeconds)
@@ -161,7 +247,7 @@ const TakeQuiz = () => {
     }, 1000)
 
     return () => clearTimer()
-  }, [quiz?.id, quiz?.timeLimit, submitted, submitQuiz])
+  }, [examStarted, quiz?.id, quiz?.timeLimit, submitted, submitQuiz])
 
   const handleAnswerChange = (questionId, value) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }))
@@ -268,6 +354,42 @@ const TakeQuiz = () => {
     )
   }
 
+  if (!examStarted) {
+    return (
+      <DashboardLayout userRole="student">
+        <div className={styles.examGate}>
+          <div className={styles.examGateCard}>
+            <span className={styles.examGateBadge}>Fullscreen Exam Mode</span>
+            <h1 className={styles.examGateTitle}>{quiz?.title}</h1>
+            <p className={styles.examGateMeta}>
+              {quiz?.class?.name}
+              {quiz?.class?.subject ? ` · ${quiz.class.subject}` : ''}
+              {` · ${questionStats.total} question${questionStats.total === 1 ? '' : 's'}`}
+              {quiz?.timeLimit ? ` · ${quiz.timeLimit} min limit` : ' · No time limit'}
+            </p>
+            {quiz?.description && (
+              <p className={styles.examGateDesc}>{quiz.description}</p>
+            )}
+            <ul className={styles.examRulesList}>
+              <li>This quiz opens in <strong>fullscreen mode</strong> and locks navigation to other pages.</li>
+              <li><strong>Do not switch tabs</strong> or leave the quiz window — every tab switch is detected and counted.</li>
+              <li>Your answers are final once submitted.</li>
+            </ul>
+            <div className={styles.examGateActions}>
+              <Button variant="secondary" onClick={() => navigate('/student/quizzes')}>
+                <ArrowLeft size={16} style={{ marginRight: '6px' }} />
+                Cancel
+              </Button>
+              <Button variant="primary" size="lg" onClick={handleStartExam}>
+                Enter Fullscreen &amp; Start Quiz
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
   const timerDanger = timeLeft !== null && timeLeft <= 30
   const progressPct =
     questionStats.total > 0
@@ -275,28 +397,18 @@ const TakeQuiz = () => {
       : 0
 
   return (
-    <DashboardLayout userRole="student">
+    <div className={styles.fullscreenExamShell}>
       <div className={styles.takeQuizPage}>
-        {/* Sticky top bar: back + timer */}
+        {/* Sticky top bar: exam lock badge + timer */}
         <div className={styles.stickyBar}>
-          <button
-            type="button"
-            className={styles.backBtn}
-            onClick={() => {
-              if (
-                questionStats.answered > 0 &&
-                !window.confirm(
-                  'Leave this quiz? Your answers are not submitted until you press Submit.'
-                )
-              ) {
-                return
-              }
-              navigate('/student/quizzes')
-            }}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Exit</span>
-          </button>
+          <div className={styles.examLockPill}>
+            <span>Exam Mode</span>
+            {tabSwitchCount > 0 && (
+              <span className={styles.tabSwitchPill}>
+                Tab switches: {tabSwitchCount}
+              </span>
+            )}
+          </div>
 
           <div className={styles.stickyCenter}>
             <span className={styles.stickyTitle}>{quiz?.title}</span>
@@ -326,6 +438,22 @@ const TakeQuiz = () => {
             <div className={styles.noTimerBadge}>No time limit</div>
           )}
         </div>
+
+        {!isFullscreen && (
+          <div className={styles.fullscreenWarnBanner} role="alert">
+            <span>You exited fullscreen mode. Please return to fullscreen to continue your quiz.</span>
+            <Button variant="primary" size="sm" onClick={enterFullscreen}>
+              Return to Fullscreen
+            </Button>
+          </div>
+        )}
+
+        {tabWarningMsg && (
+          <div className={styles.errorBanner} role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{tabWarningMsg}</span>
+          </div>
+        )}
 
         <header className={styles.quizHeader}>
           <p className={styles.quizMeta}>
@@ -514,7 +642,7 @@ const TakeQuiz = () => {
           loading={submitting}
         />
       </div>
-    </DashboardLayout>
+    </div>
   )
 }
 

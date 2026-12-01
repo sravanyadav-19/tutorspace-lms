@@ -626,3 +626,109 @@
     width: 100%;
   }
 }
+
+/* ================================
+   FULLSCREEN EXAM MODE & TAB LOCK
+================================ */
+.examGate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: var(--space-xl);
+}
+
+.examGateCard {
+  width: 100%;
+  max-width: 560px;
+  padding: var(--space-xxl);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.examGateBadge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+  margin-bottom: var(--space-sm);
+}
+
+.examGateTitle {
+  font-size: var(--text-display-lg);
+  margin-bottom: var(--space-sm);
+}
+
+.examGateMeta,
+.examGateDesc {
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+  margin-bottom: var(--space-md);
+}
+
+.examRulesList {
+  margin: var(--space-lg) 0 var(--space-xl);
+  padding-left: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--text-body-sm);
+  color: var(--color-body);
+  line-height: var(--lh-body);
+}
+
+.examGateActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.fullscreenExamShell {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.examLockPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+}
+
+.tabSwitchPill {
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  background: rgba(198, 69, 69, 0.12);
+  color: var(--color-error);
+  font-size: 12px;
+  font-weight: var(--font-bold);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.fullscreenWarnBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding: var(--space-md) var(--space-lg);
+  margin-bottom: var(--space-lg);
+  background: rgba(232, 165, 90, 0.14);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-bold);
+}
