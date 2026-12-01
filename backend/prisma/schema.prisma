@@ -38,6 +38,7 @@ model User {
   emailVerifyToken    String?   @map("email_verify_token")
   resetPasswordToken  String?   @map("reset_password_token")
   resetPasswordExpiry DateTime? @map("reset_password_expiry")
+  nameUpdatedAt       DateTime? @map("name_updated_at")
   createdAt           DateTime  @default(now()) @map("created_at")
   updatedAt           DateTime  @updatedAt @map("updated_at")
 

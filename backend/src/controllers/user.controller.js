@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '../lib/prisma.js'
 
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase()
+const STUDENT_NAME_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000 // 2 weeks
 
 // ================================
 // GET ALL USERS - Admin Only
@@ -193,7 +194,52 @@ export const updateUser = async (req, res) => {
 
     // Email uniqueness check (normalized)
     const normalizedEmail = email ? normalizeEmail(email) : null
-    if (normalizedEmail) {
+    const trimmedName = name ? String(name).trim() : null
+    let shouldStampNameUpdatedAt = false
+
+    // Enforce student profile rules:
+    // 1. Students cannot change their email address
+    // 2. Students can only change their name once every 2 weeks (14 days)
+    if (req.user.role === 'student') {
+      const currentUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true, nameUpdatedAt: true }
+      })
+
+      if (!currentUser) {
+        return res.status(404).json({
+          success: false,
+          message: 'User not found'
+        })
+      }
+
+      if (normalizedEmail && normalizedEmail !== currentUser.email.toLowerCase()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Students cannot change their email address.'
+        })
+      }
+
+      if (trimmedName && trimmedName !== currentUser.name) {
+        if (currentUser.nameUpdatedAt) {
+          const elapsed = Date.now() - new Date(currentUser.nameUpdatedAt).getTime()
+          if (elapsed < STUDENT_NAME_COOLDOWN_MS) {
+            const remainingMs = STUDENT_NAME_COOLDOWN_MS - elapsed
+            const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000))
+            const nextDate = new Date(
+              new Date(currentUser.nameUpdatedAt).getTime() + STUDENT_NAME_COOLDOWN_MS
+            ).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            return res.status(429).json({
+              success: false,
+              message: `You can only change your name once every 2 weeks. Try again in ${remainingDays} day${remainingDays === 1 ? '' : 's'} (on ${nextDate}).`
+            })
+          }
+        }
+        shouldStampNameUpdatedAt = true
+      }
+    }
+
+    if (normalizedEmail && req.user.role !== 'student') {
       const existing = await prisma.user.findFirst({
         where: { email: { equals: normalizedEmail, mode: 'insensitive' } }
       })
@@ -208,9 +254,10 @@ export const updateUser = async (req, res) => {
     // Admin approve/activate should also clear the email-verify gate so
     // approved students can sign in even if they never clicked the email link.
     const updateData = {
-      ...(name && { name: String(name).trim() }),
-      ...(normalizedEmail && { email: normalizedEmail }),
-      ...(status && { status })
+      ...(trimmedName && { name: trimmedName }),
+      ...(normalizedEmail && req.user.role !== 'student' && { email: normalizedEmail }),
+      ...(status && { status }),
+      ...(shouldStampNameUpdatedAt && { nameUpdatedAt: new Date() })
     }
     if (status === 'active' && req.user.role === 'admin') {
       updateData.emailVerified = true
@@ -226,6 +273,7 @@ export const updateUser = async (req, res) => {
         name: true,
         status: true,
         emailVerified: true,
+        nameUpdatedAt: true,
         role: {
           select: { name: true }
         }

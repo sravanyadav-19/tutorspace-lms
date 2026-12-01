@@ -255,7 +255,8 @@ export const login = async (req, res) => {
       email: user.email,
       name: user.name,
       role: user.role.name,
-      status: user.status
+      status: user.status,
+      nameUpdatedAt: user.nameUpdatedAt
     }
 
     res.json({
@@ -309,6 +310,7 @@ export const getProfile = async (req, res) => {
       role: user.role.name,
       status: user.status,
       emailVerified: user.emailVerified,
+      nameUpdatedAt: user.nameUpdatedAt,
       createdAt: user.createdAt
     }
 

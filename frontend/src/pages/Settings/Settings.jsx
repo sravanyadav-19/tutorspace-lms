@@ -89,13 +89,40 @@ const SettingsPage = () => {
     setPasswordValid(valid)
   }, [currentPassword, newPassword, confirmPassword])
 
+  const isStudent = user?.role === 'student'
+
+  const nameCooldown = useMemo(() => {
+    if (!isStudent || !user?.nameUpdatedAt) {
+      return { locked: false, remainingDays: 0, nextDateLabel: '' }
+    }
+    const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000
+    const updatedMs = new Date(user.nameUpdatedAt).getTime()
+    if (!Number.isFinite(updatedMs)) {
+      return { locked: false, remainingDays: 0, nextDateLabel: '' }
+    }
+    const elapsed = Date.now() - updatedMs
+    if (elapsed >= COOLDOWN_MS) {
+      return { locked: false, remainingDays: 0, nextDateLabel: '' }
+    }
+    const remainingDays = Math.ceil((COOLDOWN_MS - elapsed) / (24 * 60 * 60 * 1000))
+    const nextDateLabel = new Date(updatedMs + COOLDOWN_MS).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    })
+    return { locked: true, remainingDays, nextDateLabel }
+  }, [isStudent, user?.nameUpdatedAt])
+
   const profileDirty = useMemo(() => {
     if (!user) return false
+    if (isStudent) {
+      return !nameCooldown.locked && name.trim() !== (user.name || '').trim()
+    }
     return (
       name.trim() !== (user.name || '').trim() ||
       email.trim().toLowerCase() !== (user.email || '').trim().toLowerCase()
     )
-  }, [user, name, email])
+  }, [user, name, email, isStudent, nameCooldown.locked])
 
   const getInitials = (value) => {
     if (!value) return 'U'
@@ -120,13 +147,21 @@ const SettingsPage = () => {
     if (!profileValid || !profileDirty) return
     setLoading(true)
     try {
-      const res = await userAPI.updateUser(user.id, {
-        name: name.trim(),
-        email: email.trim().toLowerCase()
-      })
+      const payload = isStudent
+        ? { name: name.trim() }
+        : { name: name.trim(), email: email.trim().toLowerCase() }
+      const res = await userAPI.updateUser(user.id, payload)
       const updatedUser = res.data.data.user
       const token = localStorage.getItem('tutorspace_token')
-      login({ ...user, name: updatedUser.name, email: updatedUser.email }, token)
+      login(
+        {
+          ...user,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          nameUpdatedAt: updatedUser.nameUpdatedAt
+        },
+        token
+      )
       toast.success('Profile updated successfully!')
     } catch (err) {
       const msg =
@@ -298,8 +333,15 @@ const SettingsPage = () => {
                     onChange={(e) => setName(e.target.value)}
                     onBlur={() => setProfileTouched((p) => ({ ...p, name: true }))}
                     error={profileTouched.name ? profileErrors.name : ''}
+                    helperText={
+                      isStudent
+                        ? nameCooldown.locked
+                          ? `You can change your name again in ${nameCooldown.remainingDays} day${nameCooldown.remainingDays === 1 ? '' : 's'} (on ${nameCooldown.nextDateLabel}).`
+                          : 'Students can change their name once every 2 weeks.'
+                        : undefined
+                    }
                     required
-                    disabled={loading}
+                    disabled={loading || nameCooldown.locked}
                     autoComplete="name"
                   />
                   <Input
@@ -311,8 +353,13 @@ const SettingsPage = () => {
                     onChange={(e) => setEmail(e.target.value)}
                     onBlur={() => setProfileTouched((p) => ({ ...p, email: true }))}
                     error={profileTouched.email ? profileErrors.email : ''}
+                    helperText={
+                      isStudent
+                        ? 'Students cannot change their email address.'
+                        : undefined
+                    }
                     required
-                    disabled={loading}
+                    disabled={loading || isStudent}
                     autoComplete="email"
                   />
 
