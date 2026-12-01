@@ -235,7 +235,7 @@
 
 .newBadge {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: var(--font-bold);
   color: white;
   background: var(--color-primary);

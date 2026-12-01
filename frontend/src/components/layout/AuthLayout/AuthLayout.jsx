@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { BookOpen, ClipboardList, Megaphone, FolderOpen, CheckCircle } from 'lucide-react'
+import { BookOpen, ClipboardList, Megaphone, FolderOpen } from 'lucide-react'
 import styles from './AuthLayout.module.css'
 
 const features = [
@@ -82,6 +82,11 @@ const AuthLayout = ({ children }) => {
       >
         <div className={styles.formContainer}>
           {children}
+          <footer className={styles.authFooter}>
+            <span>© {new Date().getFullYear()} TutorSpace</span>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:tutorspace.admin@gmail.com">Support</a>
+          </footer>
         </div>
       </main>
     </div>

@@ -194,14 +194,13 @@ const Register = () => {
               </Button>
             </form>
 
-            <p className={styles.loginPrompt} style={{ marginTop: '16px' }}>
+            <p className={styles.otpResendRow}>
               Didn&apos;t receive the code?{' '}
               <button
                 type="button"
                 onClick={handleResendOtp}
                 disabled={resending}
-                className={styles.loginLink}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                className={styles.otpResendBtn}
               >
                 {resending ? 'Sending...' : 'Resend OTP'}
               </button>
@@ -309,7 +308,9 @@ const Register = () => {
                 <Mail size={16} className={styles.fieldIcon} />
                 <input id="reg-email" type="email" name="email" className={styles.fieldInput} placeholder="yourname@vitapstudent.ac.in" value={formData.email} onChange={handleChange} onBlur={handleBlur} disabled={loading} autoComplete="email" />
               </div>
-              {touched.email && errors.email && <span className={styles.fieldHint} role="alert">{errors.email}</span>}
+              {touched.email && errors.email
+                ? <span className={styles.fieldHint} role="alert">{errors.email}</span>
+                : <span className={styles.fieldHelper}>Use your @vitapstudent.ac.in email to receive your 6-digit OTP.</span>}
             </div>
 
             {/* Password */}

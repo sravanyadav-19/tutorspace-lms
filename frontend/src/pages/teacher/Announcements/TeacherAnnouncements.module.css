@@ -399,7 +399,7 @@
 
 .roleBadge {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: var(--font-bold);
   padding: 1px 8px;
   border-radius: var(--radius-full);

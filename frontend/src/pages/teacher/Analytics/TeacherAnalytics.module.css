@@ -155,7 +155,7 @@
   color: var(--color-muted);
 }
 
-.quizItemStatus { font-size: 10px; }
+.quizItemStatus { font-size: 12px; }
 .publishedStatus { color: #2e7d32; }
 .draftStatus { color: var(--color-muted); }
 

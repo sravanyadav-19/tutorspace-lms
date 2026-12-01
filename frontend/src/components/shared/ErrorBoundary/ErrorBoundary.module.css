@@ -63,5 +63,5 @@
 @media (max-width: 480px) {
   .card { padding: var(--space-xl); }
   .actions { flex-direction: column; }
-  .errorDetail { font-size: 10px; }
+  .errorDetail { font-size: 12px; }
 }

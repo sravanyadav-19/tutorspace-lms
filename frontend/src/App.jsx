@@ -71,6 +71,53 @@ const Unauthorized = () => (
   </main>
 )
 
+const NotFound = () => (
+  <main
+    id="main-content"
+    role="main"
+    aria-label="Page not found"
+    tabIndex={-1}
+    style={{
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      justifyContent: 'center', minHeight: '100vh',
+      background: 'var(--color-canvas)', gap: '16px',
+      padding: '24px', textAlign: 'center'
+    }}
+  >
+    <span style={{
+      fontFamily: 'var(--font-display)', fontSize: '13px',
+      fontWeight: 'bold', color: 'var(--color-primary)',
+      letterSpacing: '0.08em', textTransform: 'uppercase'
+    }}>
+      TutorSpace
+    </span>
+    <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '64px',
+      color: 'var(--color-primary)', margin: 0, lineHeight: 1.1 }}>404</h1>
+    <h2 style={{ fontFamily: 'var(--font-display)',
+      color: 'var(--color-ink)', margin: 0 }}>Page Not Found</h2>
+    <p style={{ fontFamily: 'var(--font-body)',
+      color: 'var(--color-muted)', margin: 0, maxWidth: '420px', lineHeight: 1.6 }}>
+      The page you&apos;re looking for doesn&apos;t exist or may have been moved.
+    </p>
+    <div style={{ display: 'flex', gap: '16px', marginTop: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <a
+        href="/dashboard"
+        style={{ color: 'var(--color-primary)',
+        fontFamily: 'var(--font-body)', fontWeight: 'bold' }}
+      >
+        &#8592; Go to Dashboard
+      </a>
+      <a
+        href="/login"
+        style={{ color: 'var(--color-muted)',
+        fontFamily: 'var(--font-body)', fontWeight: 'bold' }}
+      >
+        Sign In
+      </a>
+    </div>
+  </main>
+)
+
 const SmartDashboard = () => {
   const { user } = useAuth()
   switch (user?.role) {
@@ -129,7 +176,7 @@ function App() {
         {/* UTILITY */}
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
     </>
