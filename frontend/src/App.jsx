@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import ScrollToTop from './components/shared/ScrollToTop'
@@ -129,6 +129,47 @@ const SmartDashboard = () => {
 
 function App() {
   const { isAuthenticated } = useAuth()
+
+  // Global guard: block right-click and DevTools/Inspect shortcuts across all pages
+  useEffect(() => {
+    const handleContextMenu = (e) => {
+      e.preventDefault()
+    }
+
+    const handleKeyDown = (e) => {
+      const key = (e.key || '').toLowerCase()
+      const ctrlOrMeta = e.ctrlKey || e.metaKey
+      const shiftOrAlt = e.shiftKey || e.altKey
+
+      // F12
+      if (key === 'f12' || e.keyCode === 123) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+
+      // Ctrl+Shift+C / Ctrl+Shift+I / Ctrl+Shift+J / Cmd+Option+I/C/J
+      if (ctrlOrMeta && shiftOrAlt && ['c', 'i', 'j', 'k'].includes(key)) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+
+      // Ctrl+U (View Source), Ctrl+S (Save), Ctrl+P (Print)
+      if (ctrlOrMeta && ['u', 's', 'p'].includes(key)) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+
+    window.addEventListener('contextmenu', handleContextMenu, true)
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => {
+      window.removeEventListener('contextmenu', handleContextMenu, true)
+      window.removeEventListener('keydown', handleKeyDown, true)
+    }
+  }, [])
+
   return (
     <>
       <ScrollToTop />
