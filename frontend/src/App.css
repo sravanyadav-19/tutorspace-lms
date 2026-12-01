@@ -197,3 +197,60 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ================================
+   ANTI-SCREENSHOT & PRINT PROTECTION
+================================ */
+.student-protected-root {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.student-protected-root input,
+.student-protected-root textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.privacy-shield-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(20, 20, 19, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.privacy-shield-card {
+  max-width: 420px;
+  text-align: center;
+  color: #faf9f5;
+  font-family: var(--font-body);
+}
+
+.privacy-shield-card h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 0 0 8px 0;
+  color: #faf9f5;
+}
+
+.privacy-shield-card p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  color: #d6d3cd;
+}
+
+@media print {
+  html,
+  body,
+  body * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}

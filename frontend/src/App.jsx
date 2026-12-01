@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import ScrollToTop from './components/shared/ScrollToTop'
@@ -128,10 +128,24 @@ const SmartDashboard = () => {
 }
 
 function App() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user } = useAuth()
+  const isStudent = user?.role === 'student'
+  const [privacyShieldReason, setPrivacyShieldReason] = useState('')
+  const shieldTimerRef = useRef(null)
 
-  // Global guard: block right-click and DevTools/Inspect shortcuts across all pages
+  // Global guard: block right-click, DevTools/Inspect shortcuts, and screenshot deterrents
   useEffect(() => {
+    const triggerTempShield = (reason) => {
+      setPrivacyShieldReason(reason)
+      if (shieldTimerRef.current) clearTimeout(shieldTimerRef.current)
+      shieldTimerRef.current = setTimeout(() => {
+        setPrivacyShieldReason('')
+      }, 3000)
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('').catch(() => {})
+      }
+    }
+
     const handleContextMenu = (e) => {
       e.preventDefault()
     }
@@ -159,19 +173,83 @@ function App() {
       if (ctrlOrMeta && ['u', 's', 'p'].includes(key)) {
         e.preventDefault()
         e.stopPropagation()
+        return
+      }
+
+      // Screenshot shortcuts for students: PrintScreen, Win+Shift+S, Cmd+Shift+3/4/5
+      if (isStudent) {
+        const isPrintScreen = key === 'printscreen' || e.keyCode === 44
+        const isSnippingTool = (e.metaKey || e.ctrlKey) && e.shiftKey && ['s', '3', '4', '5'].includes(key)
+        if (isPrintScreen || isSnippingTool) {
+          e.preventDefault()
+          e.stopPropagation()
+          triggerTempShield('Screen capture is disabled on TutorSpace.')
+        }
+      }
+    }
+
+    const handleKeyUp = (e) => {
+      if (!isStudent) return
+      const key = (e.key || '').toLowerCase()
+      if (key === 'printscreen' || e.keyCode === 44) {
+        triggerTempShield('Screen capture is disabled on TutorSpace.')
+      }
+    }
+
+    const handleWindowBlur = () => {
+      if (!isStudent) return
+      setPrivacyShieldReason('Window focus lost. Click back into TutorSpace to continue.')
+    }
+
+    const handleWindowFocus = () => {
+      if (!isStudent) return
+      if (!shieldTimerRef.current) {
+        setPrivacyShieldReason('')
+      }
+    }
+
+    const handleVisibilityChange = () => {
+      if (!isStudent) return
+      if (document.hidden) {
+        setPrivacyShieldReason('Window hidden. Return to TutorSpace to continue.')
+      } else if (!shieldTimerRef.current) {
+        setPrivacyShieldReason('')
       }
     }
 
     window.addEventListener('contextmenu', handleContextMenu, true)
     window.addEventListener('keydown', handleKeyDown, true)
+    window.addEventListener('keyup', handleKeyUp, true)
+    window.addEventListener('blur', handleWindowBlur)
+    window.addEventListener('focus', handleWindowFocus)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
     return () => {
+      if (shieldTimerRef.current) clearTimeout(shieldTimerRef.current)
       window.removeEventListener('contextmenu', handleContextMenu, true)
       window.removeEventListener('keydown', handleKeyDown, true)
+      window.removeEventListener('keyup', handleKeyUp, true)
+      window.removeEventListener('blur', handleWindowBlur)
+      window.removeEventListener('focus', handleWindowFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [])
+  }, [isStudent])
 
   return (
-    <>
+    <div className={isStudent ? 'student-protected-root' : undefined}>
+      {privacyShieldReason && (
+        <div
+          className="privacy-shield-overlay"
+          role="alert"
+          aria-live="assertive"
+          onClick={() => setPrivacyShieldReason('')}
+        >
+          <div className="privacy-shield-card">
+            <h2>Protected Content</h2>
+            <p>{privacyShieldReason}</p>
+          </div>
+        </div>
+      )}
       <ScrollToTop />
       {/* Idle timeout for every authenticated role */}
       <SessionTimeoutManager />
@@ -220,7 +298,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
-    </>
+    </div>
   )
 }
 
