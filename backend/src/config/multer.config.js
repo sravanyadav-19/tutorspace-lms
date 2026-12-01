@@ -49,19 +49,22 @@ if (storageProvider === 'cloudinary') {
   })
 }
 
-// File filter - ONLY PDF and PNG (check both MIME type and extension)
+// File filter - ONLY PDF, PowerPoint (PPT/PPTX), PNG, and JPEG/JPG
 const fileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     'application/pdf',
-    'image/png'
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'image/png',
+    'image/jpeg'
   ]
-  const allowedExtensions = ['.pdf', '.png']
+  const allowedExtensions = ['.pdf', '.ppt', '.pptx', '.png', '.jpg', '.jpeg']
   const ext = path.extname(file.originalname || '').toLowerCase()
 
   if (allowedMimeTypes.includes(file.mimetype) && allowedExtensions.includes(ext)) {
     cb(null, true)
   } else {
-    cb(new Error('Only PDF and PNG files are allowed'), false)
+    cb(new Error('Only PDF, PowerPoint (PPT/PPTX), PNG, and JPEG files are allowed'), false)
   }
 }
 

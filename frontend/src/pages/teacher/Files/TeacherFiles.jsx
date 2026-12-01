@@ -58,11 +58,32 @@ const TeacherFiles = () => {
     }
   }
 
+  const isAllowedUploadFile = (file) => {
+    if (!file) return false
+    const allowedMimes = [
+      'application/pdf',
+      'application/vnd.ms-powerpoint',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'image/png',
+      'image/jpeg'
+    ]
+    const ext = (file.name || '').toLowerCase()
+    return (
+      allowedMimes.includes(file.type) ||
+      ext.endsWith('.pdf') ||
+      ext.endsWith('.ppt') ||
+      ext.endsWith('.pptx') ||
+      ext.endsWith('.png') ||
+      ext.endsWith('.jpg') ||
+      ext.endsWith('.jpeg')
+    )
+  }
+
   const handleFileSelect = (e) => {
     const file = e.target.files[0]
     if (file) {
-      if (file.type !== 'application/pdf' && file.type !== 'image/png') {
-        setError('Only PDF and PNG files are allowed')
+      if (!isAllowedUploadFile(file)) {
+        setError('Only PDF, PowerPoint (PPT/PPTX), PNG, and JPEG files are allowed')
         return
       }
       setSelectedFile(file)
@@ -77,8 +98,8 @@ const TeacherFiles = () => {
     setDragOver(false)
     const file = e.dataTransfer.files[0]
     if (file) {
-      if (file.type !== 'application/pdf' && file.type !== 'image/png') {
-        setError('Only PDF and PNG files are allowed')
+      if (!isAllowedUploadFile(file)) {
+        setError('Only PDF, PowerPoint (PPT/PPTX), PNG, and JPEG files are allowed')
         return
       }
       setSelectedFile(file)
@@ -192,7 +213,7 @@ const TeacherFiles = () => {
               title={previewFile.description || previewFile.originalName}
             />
           )}
-          {previewFile.mimeType === 'image/png' && previewUrl && (
+          {(previewFile.mimeType === 'image/png' || previewFile.mimeType === 'image/jpeg') && previewUrl && (
             <div
               className={`${styles.imageContainer} ${zoomed ? styles.imageContainerZoomed : ''}`}
               onClick={() => setZoomed(!zoomed)}
@@ -284,7 +305,7 @@ const TeacherFiles = () => {
                     type="file"
                     className={styles.fileInput}
                     onChange={handleFileSelect}
-                    accept=".pdf,.png"
+                    accept=".pdf,.ppt,.pptx,.png,.jpg,.jpeg,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/png,image/jpeg"
                   />
                   {selectedFile ? (
                     <div className={styles.selectedFile}>
@@ -293,7 +314,7 @@ const TeacherFiles = () => {
                       </div>
                       <div className={styles.selectedFileInfo}>
                         <p className={styles.selectedFileName}>{selectedFile.name}</p>
-                        <p className={styles.selectedFileSize}>{getFileSize(selectedFile)} • {selectedFile.type === 'application/pdf' ? 'PDF Document' : 'PNG Image'}</p>
+                        <p className={styles.selectedFileSize}>{getFileSize(selectedFile)} • {selectedFile.type === 'application/pdf' ? 'PDF Document' : selectedFile.type.startsWith('image/') ? 'Image' : 'PowerPoint Presentation'}</p>
                       </div>
                       <button
                         className={styles.removeFileBtn}
@@ -309,7 +330,7 @@ const TeacherFiles = () => {
                         <FileText size={32} color="#c64545" />
                         <Image size={32} color="#5db8a6" />
                       </div>
-                      <p className={styles.dropZoneText}>Drag & drop a PDF or PNG document here, or <span className={styles.browseLink}>browse file</span></p>
+                      <p className={styles.dropZoneText}>Drag & drop a PDF, PPT/PPTX, PNG, or JPEG file here, or <span className={styles.browseLink}>browse file</span></p>
                     </div>
                   )}
                 </div>

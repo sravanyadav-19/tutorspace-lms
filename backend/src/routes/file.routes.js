@@ -45,9 +45,9 @@ router.get(
   getStudentFiles
 )
 
-// Shared routes
+// Shared routes (students may ONLY view, never download)
 router.get('/class/:classId', authenticate, validate(fileUploadParamsSchema), getClassFiles)
-router.get('/download/:fileId', authenticate, downloadFile)
+router.get('/download/:fileId', authenticate, authorize('teacher', 'admin'), downloadFile)
 router.get('/view/:fileId', authenticate, viewFile)
 
 export default router

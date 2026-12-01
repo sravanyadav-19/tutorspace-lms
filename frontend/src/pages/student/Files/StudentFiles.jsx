@@ -92,9 +92,9 @@ const StudentFiles = () => {
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 
   const getWatermarkText = () => {
-    const name = user?.name || 'Student'
+    const email = user?.email || user?.name || 'Student'
     const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-    return `${name} • ${date} • TutorSpace`
+    return `${email} • ${date}`
   }
 
   const filteredFiles = (files || []).filter(file =>
@@ -119,10 +119,17 @@ const StudentFiles = () => {
             <div className={styles.pdfWrapper}>
               <iframe src={`${viewerUrl}#toolbar=0&navpanes=0&scrollbar=1&statusbar=0&messages=0`} className={styles.pdfFrame} title={selectedFile.description || selectedFile.originalName} />
               <div className={styles.pdfClickShield} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); return false }} onClick={(e) => { e.preventDefault(); e.stopPropagation() }} />
-              <div className={styles.pdfWatermark}>{Array.from({ length: 12 }).map((_, i) => (<span key={i} className={styles.watermarkText}>{getWatermarkText()}</span>))}</div>
+              <div className={styles.pdfWatermark}>{Array.from({ length: 18 }).map((_, i) => (<span key={i} className={styles.watermarkText}>{getWatermarkText()}</span>))}</div>
             </div>
           )}
-          {selectedFile.mimeType === 'image/png' && viewerUrl && (
+          {(selectedFile.mimeType?.includes('powerpoint') || selectedFile.mimeType?.includes('presentation')) && viewerUrl && (
+            <div className={styles.pdfWrapper}>
+              <iframe src={viewerUrl} className={styles.pdfFrame} title={selectedFile.description || selectedFile.originalName} />
+              <div className={styles.pdfClickShield} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); return false }} onClick={(e) => { e.preventDefault(); e.stopPropagation() }} />
+              <div className={styles.pdfWatermark}>{Array.from({ length: 18 }).map((_, i) => (<span key={i} className={styles.watermarkText}>{getWatermarkText()}</span>))}</div>
+            </div>
+          )}
+          {(selectedFile.mimeType === 'image/png' || selectedFile.mimeType === 'image/jpeg') && viewerUrl && (
             <div className={`${styles.imageContainer} ${zoomed ? styles.imageContainerZoomed : ''}`} onClick={() => setZoomed(!zoomed)} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); return false }}>
               <div className={styles.imageWrapper} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); return false }}>
                 <img src={viewerUrl} alt={selectedFile.description || selectedFile.originalName} className={`${styles.viewerImage} ${zoomed ? styles.viewerImageZoomed : ''}`} draggable={false} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); return false }} onDragStart={(e) => { e.preventDefault(); return false }} />
