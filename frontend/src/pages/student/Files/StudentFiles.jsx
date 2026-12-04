@@ -6,6 +6,7 @@ import EmptyState from '../../../components/shared/EmptyState'
 import Button from '../../../components/shared/Button'
 import { classAPI, fileAPI } from '../../../services/api'
 import { useAuth } from '../../../context/AuthContext'
+import CascadingSelector from '../../../components/shared/CascadingSelector/CascadingSelector'
 import styles from './StudentFiles.module.css'
 import { SkeletonGrid, SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
 
@@ -172,27 +173,12 @@ const StudentFiles = () => {
             <p className={styles.emptyText}>You are not enrolled in any active classes yet.</p>
           </div>
         ) : (
-          <div className={styles.contentLayout}>
-            {/* Class Sidebar Selector */}
-            <div className={styles.classSidebar}>
-              <h3 className={styles.sidebarTitle}>Your Classes</h3>
-              <div className={styles.classList}>
-                {(classes || []).map(cls => (
-                  <button
-                    key={cls.id}
-                    className={`${styles.classItem} ${selectedClass?.id === cls.id ? styles.classItemActive : ''}`}
-                    onClick={() => setSelectedClass(cls)}
-                  >
-                    <BookOpen size={16} />
-                    <div className={styles.classItemInfo}>
-                      <p className={styles.classItemName}>{cls.name}</p>
-                      <p className={styles.classItemSubject}>{cls.subject}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <CascadingSelector
+            classes={classes || []}
+            selectedClass={selectedClass}
+            onSelectClass={setSelectedClass}
+            emptyClassMessage="You are not enrolled in any active classes yet."
+          >
             {/* Main Content Pane */}
             <div className={styles.mainContent}>
               <div className={styles.filesSection}>
@@ -254,7 +240,7 @@ const StudentFiles = () => {
                 )}
               </div>
             </div>
-          </div>
+          </CascadingSelector>
         )}
       </div>
     </DashboardLayout>

@@ -7,6 +7,7 @@ import EmptyState from '../../../components/shared/EmptyState'
 import { classAPI, announcementAPI } from '../../../services/api'
 import { SkeletonGrid, SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
 import { useToast } from '../../../context/ToastContext'
+import CascadingSelector from '../../../components/shared/CascadingSelector/CascadingSelector'
 import styles from './TeacherAnnouncements.module.css'
 
 const TeacherAnnouncements = () => {
@@ -158,27 +159,12 @@ const TeacherAnnouncements = () => {
             message="You need to be assigned to a class before posting announcements."
           />
         ) : (
-          <div className={styles.contentLayout}>
-            {/* Class Sidebar Selector */}
-            <div className={styles.classSidebar}>
-              <h3 className={styles.sidebarTitle}>Your Classes</h3>
-              <div className={styles.classList}>
-                {(classes || []).map(cls => (
-                  <button
-                    key={cls.id}
-                    className={`${styles.classItem} ${selectedClass?.id === cls.id ? styles.classItemActive : ''}`}
-                    onClick={() => { setSelectedClass(cls); setShowCreateForm(false) }}
-                  >
-                    <BookOpen size={16} />
-                    <div className={styles.classItemInfo}>
-                      <p className={styles.classItemName}>{cls.name}</p>
-                      <p className={styles.classItemSubject}>{cls.subject}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <CascadingSelector
+            classes={classes || []}
+            selectedClass={selectedClass}
+            onSelectClass={(cls) => { setSelectedClass(cls); setShowCreateForm(false) }}
+            emptyClassMessage="You need to be assigned to a class before posting announcements."
+          >
             {/* Main Content Area */}
             <div className={styles.mainContent}>
               {showCreateForm && (
@@ -303,7 +289,7 @@ const TeacherAnnouncements = () => {
                 )}
               </div>
             </div>
-          </div>
+          </CascadingSelector>
         )}
 
         <ConfirmModal

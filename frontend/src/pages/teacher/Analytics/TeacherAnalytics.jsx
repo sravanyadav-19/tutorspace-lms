@@ -5,6 +5,7 @@ import Button from '../../../components/shared/Button'
 import EmptyState from '../../../components/shared/EmptyState'
 import ConfirmModal from '../../../components/shared/ConfirmModal'
 import { classAPI, quizAPI } from '../../../services/api'
+import CascadingSelector from '../../../components/shared/CascadingSelector/CascadingSelector'
 import styles from './TeacherAnalytics.module.css'
 import { SkeletonGrid, SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
 import { useToast } from '../../../context/ToastContext'
@@ -147,85 +148,24 @@ const TeacherAnalytics = () => {
             <p className={styles.emptyText}>You need to be assigned to a class before viewing performance analytics.</p>
           </div>
         ) : (
-          <div className={styles.contentLayout}>
-            {/* Sidebar Selectors */}
-            <div className={styles.leftSidebar}>
-              <div className={styles.sidebarSection}>
-                <h3 className={styles.sidebarTitle}>Classes</h3>
-                <div className={styles.classList}>
-                  {(classes || []).map(cls => (
-                    <button
-                      key={cls.id}
-                      className={`${styles.classItem} ${selectedClass?.id === cls.id ? styles.classItemActive : ''}`}
-                      onClick={() => setSelectedClass(cls)}
-                    >
-                      <BookOpen size={14} />
-                      <div className={styles.classItemInfo}>
-                        <p className={styles.classItemName}>{cls.name}</p>
-                        <p className={styles.classItemSubject}>{cls.subject}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.sidebarSection}>
-                <h3 className={styles.sidebarTitle}>Quizzes</h3>
-                {quizzesLoading ? (
-                  <p className={styles.sidebarLoading}>Loading quizzes...</p>
-                ) : (quizzes || []).length === 0 ? (
-                  <p className={styles.sidebarEmpty}>No quizzes in this class</p>
-                ) : (
-                  <div className={styles.quizList}>
-                    {(quizzes || []).map((quiz) => {
-                      const subs =
-                        quiz.submissionCount ?? quiz._count?.submissions ?? 0
-                      const needsRelease = quiz.hasUnreleased
-                      const released = quiz.allReleased && subs > 0
-                      return (
-                        <button
-                          key={quiz.id}
-                          className={`${styles.quizItem} ${selectedQuiz?.id === quiz.id ? styles.quizItemActive : ''}`}
-                          onClick={() => setSelectedQuiz(quiz)}
-                        >
-                          <p className={styles.quizItemTitle}>{quiz.title}</p>
-                          <div className={styles.quizItemMeta}>
-                            <span>
-                              {subs} submission{subs === 1 ? '' : 's'}
-                            </span>
-                            {!quiz.isPublished ? (
-                              <span className={`${styles.quizItemStatus} ${styles.draftStatus}`}>
-                                <Pause size={10} /> Draft
-                              </span>
-                            ) : needsRelease ? (
-                              <span className={`${styles.quizItemStatus} ${styles.needsReleaseStatus}`}>
-                                <Hourglass size={10} /> Needs release
-                              </span>
-                            ) : released ? (
-                              <span className={`${styles.quizItemStatus} ${styles.releasedSideStatus}`}>
-                                <CheckCircle size={10} /> Released
-                              </span>
-                            ) : (
-                              <span className={`${styles.quizItemStatus} ${styles.publishedStatus}`}>
-                                <Play size={10} /> Live
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-
+          <CascadingSelector
+            classes={classes || []}
+            selectedClass={selectedClass}
+            onSelectClass={setSelectedClass}
+            secondaryItems={quizzes || []}
+            selectedSecondary={selectedQuiz}
+            onSelectSecondary={setSelectedQuiz}
+            secondaryLabel="Quiz"
+            loadingSecondary={quizzesLoading}
+            emptyClassMessage="No classes assigned yet."
+          >
             {/* Main Content Pane */}
             <div className={styles.mainContent}>
               {!selectedQuiz ? (
                 <EmptyState
                   icon="analytics"
-                  title="Select a Quiz"
-                  message="Choose a quiz from the list to view analytics and student score breakdowns."
+                  title="No Quizzes Found"
+                  message="This class doesn't have any quizzes yet."
                   size="sm"
                 />
               ) : (
@@ -348,7 +288,7 @@ const TeacherAnalytics = () => {
                 </>
               )}
             </div>
-          </div>
+          </CascadingSelector>
         )}
 
         <ConfirmModal

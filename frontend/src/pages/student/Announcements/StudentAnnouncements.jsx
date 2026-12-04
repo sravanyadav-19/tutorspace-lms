@@ -4,6 +4,7 @@ import { Megaphone, BookOpen, RefreshCw, MessageCircle, ArrowRight, AlertCircle,
 import DashboardLayout from '../../../components/layout/DashboardLayout'
 import Button from '../../../components/shared/Button'
 import { classAPI, announcementAPI } from '../../../services/api'
+import CascadingSelector from '../../../components/shared/CascadingSelector/CascadingSelector'
 import styles from './StudentAnnouncements.module.css'
 import { SkeletonGrid, SkeletonCard } from '../../../components/shared/Skeleton/Skeleton'
 import EmptyState from '../../../components/shared/EmptyState'
@@ -94,28 +95,12 @@ const StudentAnnouncements = () => {
             message="You are not enrolled in any active classes yet."
           />
         ) : (
-          <div className={styles.contentLayout}>
-            {/* Class Selection Sidebar */}
-            <div className={styles.classSidebar}>
-              <h3 className={styles.sidebarTitle}>Your Classes</h3>
-              <div className={styles.classList}>
-                {(classes || []).map(cls => (
-                  <button
-                    key={cls.id}
-                    className={`${styles.classItem} ${selectedClass?.id === cls.id ? styles.classItemActive : ''}`}
-                    onClick={() => setSelectedClass(cls)}
-                  >
-                    <BookOpen size={16} />
-                    <div className={styles.classItemInfo}>
-                      <p className={styles.classItemName}>{cls.name}</p>
-                      <p className={styles.classItemSubject}>{cls.subject}</p>
-                    </div>
-                    <span className={styles.classItemCount}>{cls._count?.announcements || 0}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <CascadingSelector
+            classes={classes || []}
+            selectedClass={selectedClass}
+            onSelectClass={setSelectedClass}
+            emptyClassMessage="You are not enrolled in any active classes yet."
+          >
             {/* Announcements Feed Pane */}
             <div className={styles.announcementsFeed}>
               {selectedClass && (
@@ -192,7 +177,7 @@ const StudentAnnouncements = () => {
                 </div>
               )}
             </div>
-          </div>
+          </CascadingSelector>
         )}
       </div>
     </DashboardLayout>
