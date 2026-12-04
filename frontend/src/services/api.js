@@ -3,6 +3,12 @@ import axios from 'axios'
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'https://tutorspace-lms.onrender.com/api'
 
+// Fire-and-forget ping to wake Render's free-tier backend as soon as the app loads
+export const wakeUpBackend = () => {
+  const healthUrl = API_BASE_URL.replace(/\/api\/?$/, '/health')
+  fetch(healthUrl, { method: 'GET', mode: 'cors', keepalive: true }).catch(() => {})
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' }

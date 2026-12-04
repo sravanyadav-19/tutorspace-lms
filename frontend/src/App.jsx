@@ -1,43 +1,64 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
+import { wakeUpBackend } from './services/api'
 import ScrollToTop from './components/shared/ScrollToTop'
 import ErrorBoundary from './components/shared/ErrorBoundary'
 
-import Login from './pages/Login'
-import Register from './pages/Register'
-import ForgotPassword from './pages/auth/ForgotPassword/ForgotPassword'
-import ResetPassword from './pages/auth/ResetPassword/ResetPassword'
-import VerifyEmail from './pages/auth/VerifyEmail/VerifyEmail'
-import Settings from './pages/Settings/Settings'
+// Route-level code splitting — each role only downloads its own pages
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword/ResetPassword'))
+const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail/VerifyEmail'))
+const Settings = lazy(() => import('./pages/Settings/Settings'))
 
-import AdminDashboard from './pages/admin/Dashboard'
-import AdminUsers from './pages/admin/Users'
-import AdminClasses from './pages/admin/Classes'
-import NewClass from './pages/admin/Classes/NewClass'
-import AdminClassDetail from './pages/admin/Classes/AdminClassDetail'
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const AdminUsers = lazy(() => import('./pages/admin/Users'))
+const AdminClasses = lazy(() => import('./pages/admin/Classes'))
+const NewClass = lazy(() => import('./pages/admin/Classes/NewClass'))
+const AdminClassDetail = lazy(() => import('./pages/admin/Classes/AdminClassDetail'))
 
-import TeacherDashboard from './pages/teacher/Dashboard/TeacherDashboard'
-import TeacherClasses from './pages/teacher/Classes/TeacherClasses'
-import TeacherClassDetail from './pages/teacher/Classes/TeacherClassDetail'
-import TeacherAnnouncements from './pages/teacher/Announcements/TeacherAnnouncements'
-import NewAnnouncement from './pages/teacher/Announcements/New/NewAnnouncement'
-import TeacherFiles from './pages/teacher/Files/TeacherFiles'
-import TeacherQuiz from './pages/teacher/Quiz/TeacherQuiz'
-import TeacherAnalytics from './pages/teacher/Analytics/TeacherAnalytics'
+const TeacherDashboard = lazy(() => import('./pages/teacher/Dashboard/TeacherDashboard'))
+const TeacherClasses = lazy(() => import('./pages/teacher/Classes/TeacherClasses'))
+const TeacherClassDetail = lazy(() => import('./pages/teacher/Classes/TeacherClassDetail'))
+const TeacherAnnouncements = lazy(() => import('./pages/teacher/Announcements/TeacherAnnouncements'))
+const NewAnnouncement = lazy(() => import('./pages/teacher/Announcements/New/NewAnnouncement'))
+const TeacherFiles = lazy(() => import('./pages/teacher/Files/TeacherFiles'))
+const TeacherQuiz = lazy(() => import('./pages/teacher/Quiz/TeacherQuiz'))
+const TeacherAnalytics = lazy(() => import('./pages/teacher/Analytics/TeacherAnalytics'))
 
-import StudentDashboard from './pages/student/Dashboard/StudentDashboard'
-import StudentClasses from './pages/student/Classes/StudentClasses'
-import StudentAnnouncements from './pages/student/Announcements/StudentAnnouncements'
-import AnnouncementDetail from './pages/student/Announcements/Detail/AnnouncementDetail'
-import StudentFiles from './pages/student/Files/StudentFiles'
-import StudentQuiz from './pages/student/Quiz/StudentQuiz'
-import TakeQuiz from './pages/student/Quiz/TakeQuiz'
-import StudentResults from './pages/student/Results/StudentResults'
+const StudentDashboard = lazy(() => import('./pages/student/Dashboard/StudentDashboard'))
+const StudentClasses = lazy(() => import('./pages/student/Classes/StudentClasses'))
+const StudentAnnouncements = lazy(() => import('./pages/student/Announcements/StudentAnnouncements'))
+const AnnouncementDetail = lazy(() => import('./pages/student/Announcements/Detail/AnnouncementDetail'))
+const StudentFiles = lazy(() => import('./pages/student/Files/StudentFiles'))
+const StudentQuiz = lazy(() => import('./pages/student/Quiz/StudentQuiz'))
+const TakeQuiz = lazy(() => import('./pages/student/Quiz/TakeQuiz'))
+const StudentResults = lazy(() => import('./pages/student/Results/StudentResults'))
 
 import ProtectedRoute from './components/shared/ProtectedRoute'
 import { SessionTimeoutManager } from './components/shared/SessionTimeout'
 import './App.css'
+
+const PageLoader = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: '100vh',
+      background: 'var(--color-canvas)',
+      color: 'var(--color-muted)',
+      fontFamily: 'var(--font-body)',
+      fontSize: '14px'
+    }}
+  >
+    Loading…
+  </div>
+)
 
 const Unauthorized = () => (
   <main
@@ -132,6 +153,11 @@ function App() {
   const isStudent = user?.role === 'student'
   const [privacyShieldReason, setPrivacyShieldReason] = useState('')
   const shieldTimerRef = useRef(null)
+
+  // Pre-warm Render backend on initial mount
+  useEffect(() => {
+    wakeUpBackend()
+  }, [])
 
   // Global guard: block right-click, DevTools/Inspect shortcuts, and screenshot deterrents
   useEffect(() => {
@@ -254,7 +280,8 @@ function App() {
       {/* Idle timeout for every authenticated role */}
       <SessionTimeoutManager />
       <ErrorBoundary>
-        <Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
         <Route path="/login" element={isAuthenticated() ? <Navigate to="/dashboard" replace /> : <Login />} />
         <Route path="/register" element={isAuthenticated() ? <Navigate to="/dashboard" replace /> : <Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -296,7 +323,8 @@ function App() {
         <Route path="/unauthorized" element={<Unauthorized />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
     </div>
   )
